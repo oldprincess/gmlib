@@ -109,6 +109,26 @@ public:
     {
         return impl_->clone();
     }
+
+    void copy_from(const hash_lib::Hash& other) override
+    {
+        impl_->copy_from(other);
+    }
+
+    std::size_t get_serialized_size() const override
+    {
+        return impl_->get_serialized_size();
+    }
+
+    void serialize(std::uint8_t* out) const override
+    {
+        impl_->serialize(out);
+    }
+
+    void deserialize(const std::uint8_t* in) override
+    {
+        impl_->deserialize(in);
+    }
 };
 
 } // namespace ghash

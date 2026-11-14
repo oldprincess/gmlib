@@ -1,96 +1,77 @@
+#include "provider_ghash_lut256.h"
+
 #include <gmlib/hash_lib/impl/hash_impl.h>
 
 #include <cstring>
 #include <stdexcept>
 
 #include "ghash_lut256.h"
-#include "provider_ghash_lut256.h"
 
 namespace ghash::internal::lut256 {
 
-class GHashImpl : public hash_lib::impl::HashImpl<16>
+using namespace hash_lib::impl;
+
+struct GHashTraits
 {
-private:
-    GHashCTX ctx_;
+    static constexpr const char* NAME              = "GHash";
+    static constexpr const char* ALGO_NAME         = GHASH_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = GHASH_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = GHASH_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = 0;
 
+    using Context = GHashCTX;
+
+    static void init(Context*) noexcept
+    {
+    }
+
+    static constexpr auto reset         = ghash_reset;
+    static constexpr auto update_blocks = ghash_update_blocks;
+
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
+    {
+        if (ghash_final_block(ctx, digest, in, inl) != 0)
+        {
+            throw std::runtime_error("ghash final block error");
+        }
+    }
+};
+
+class GHashImpl : public HashImpl<GHashTraits>
+{
 public:
-    GHashImpl() noexcept
-    {
-        std::memset(&ctx_, 0, sizeof(ctx_));
-    }
-
-    const char* get_name() const noexcept override
-    {
-        return "GHash";
-    }
-
-    const char* get_impl_algo() const noexcept override
-    {
-        return GHASH_ALGO_NAME;
-    }
-
-    std::size_t get_block_size() const noexcept override
-    {
-        return 16;
-    }
-
-    std::size_t get_digest_size() const noexcept override
-    {
-        return 16;
-    }
-
-    std::size_t get_security_strength() const noexcept override
-    {
-        return 0;
-    }
-
     void set_key(const std::uint8_t H[16]) noexcept
     {
-        ghash_init(&ctx_, H);
+        ghash_init(&this->ctx_, H);
+        this->reset();
     }
 
-    void reset() noexcept override
-    {
-        this->HashImpl<16>::reset();
-        ghash_reset(&ctx_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
+    std::unique_ptr<hash_lib::Hash> clone() const override
     {
         return std::make_unique<GHashImpl>(*this);
     }
 
     void ctrl(const char* cmd, std::size_t argc, void* argv[]) override
     {
-        if (std::strcmp(cmd, "set_key") == 0)
+        if (cmd != nullptr && std::strcmp(cmd, "set_key") == 0)
         {
-            if (argc != 1)
+            if (argc != 1 || argv == nullptr || argv[0] == nullptr)
             {
                 throw std::invalid_argument(
                     "GHashImpl ctrl set_key requires 1 argument");
             }
-            this->set_key(*(const std::uint8_t**)argv[0]);
+            const auto* key = *static_cast<const std::uint8_t**>(argv[0]);
+            if (key == nullptr)
+            {
+                throw std::invalid_argument("GHashImpl set_key requires a key");
+            }
+            this->set_key(key);
             return;
         }
         throw std::runtime_error("GHashImpl does not support ctrl");
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in,
-                       std::size_t         block_num) noexcept override
-    {
-        ghash_update_blocks(&ctx_, in, block_num);
-    }
-
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
-    {
-        int ret = ghash_final_block(&ctx_, digest, in, inl);
-        if (ret != 0)
-        {
-            throw std::runtime_error("ghash final block error");
-        }
     }
 };
 
