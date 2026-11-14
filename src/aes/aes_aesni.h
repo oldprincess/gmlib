@@ -12,15 +12,15 @@ constexpr const char* AES_ALGO_NAME = "aesni";
 
 constexpr std::size_t AES128_BLOCK_SIZE   = 16;
 constexpr std::size_t AES128_USER_KEY_LEN = 16;
-constexpr std::size_t AES128_PARALLEL_NUM = 1;
+constexpr std::size_t AES128_PARALLEL_NUM = 4;
 
 constexpr std::size_t AES192_BLOCK_SIZE   = 16;
 constexpr std::size_t AES192_USER_KEY_LEN = 24;
-constexpr std::size_t AES192_PARALLEL_NUM = 1;
+constexpr std::size_t AES192_PARALLEL_NUM = 4;
 
 constexpr std::size_t AES256_BLOCK_SIZE   = 16;
 constexpr std::size_t AES256_USER_KEY_LEN = 32;
-constexpr std::size_t AES256_PARALLEL_NUM = 1;
+constexpr std::size_t AES256_PARALLEL_NUM = 4;
 
 // ****************************************
 // ************* AES 128 ******************

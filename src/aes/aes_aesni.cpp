@@ -283,7 +283,7 @@ void aes128_enc_blocks(const std::uint8_t  round_key[11 * 16],
                        const std::uint8_t* plaintext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[11], state;
+    __m128i        rki[11];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -297,8 +297,110 @@ void aes128_enc_blocks(const std::uint8_t  round_key[11 * 16],
     rki[8]  = _mm_loadu_si128(rk + 8);
     rki[9]  = _mm_loadu_si128(rk + 9);
     rki[10] = _mm_loadu_si128(rk + 10);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(plaintext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(plaintext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[2] = _mm_aesenc_si128(state[2], rki[1]);
+        state[3] = _mm_aesenc_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[2] = _mm_aesenc_si128(state[2], rki[2]);
+        state[3] = _mm_aesenc_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[2] = _mm_aesenc_si128(state[2], rki[3]);
+        state[3] = _mm_aesenc_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[2] = _mm_aesenc_si128(state[2], rki[4]);
+        state[3] = _mm_aesenc_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[2] = _mm_aesenc_si128(state[2], rki[5]);
+        state[3] = _mm_aesenc_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[2] = _mm_aesenc_si128(state[2], rki[6]);
+        state[3] = _mm_aesenc_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[2] = _mm_aesenc_si128(state[2], rki[7]);
+        state[3] = _mm_aesenc_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[2] = _mm_aesenc_si128(state[2], rki[8]);
+        state[3] = _mm_aesenc_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[2] = _mm_aesenc_si128(state[2], rki[9]);
+        state[3] = _mm_aesenc_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesenclast_si128(state[0], rki[10]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[10]);
+        state[2] = _mm_aesenclast_si128(state[2], rki[10]);
+        state[3] = _mm_aesenclast_si128(state[3], rki[10]);
+
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 48), state[3]);
+
+        ciphertext += 4 * 16, plaintext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[0] = _mm_aesenclast_si128(state[0], rki[10]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[10]);
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+
+        ciphertext += 2 * 16, plaintext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)plaintext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesenc_si128(state, rki[1]);
@@ -322,7 +424,7 @@ void aes128_dec_blocks(const std::uint8_t  round_key[11 * 16],
                        const std::uint8_t* ciphertext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[11], state;
+    __m128i        rki[11];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -336,8 +438,110 @@ void aes128_dec_blocks(const std::uint8_t  round_key[11 * 16],
     rki[8]  = _mm_loadu_si128(rk + 8);
     rki[9]  = _mm_loadu_si128(rk + 9);
     rki[10] = _mm_loadu_si128(rk + 10);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(ciphertext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(ciphertext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[2] = _mm_aesdec_si128(state[2], rki[1]);
+        state[3] = _mm_aesdec_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[2] = _mm_aesdec_si128(state[2], rki[2]);
+        state[3] = _mm_aesdec_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[2] = _mm_aesdec_si128(state[2], rki[3]);
+        state[3] = _mm_aesdec_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[2] = _mm_aesdec_si128(state[2], rki[4]);
+        state[3] = _mm_aesdec_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[2] = _mm_aesdec_si128(state[2], rki[5]);
+        state[3] = _mm_aesdec_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[2] = _mm_aesdec_si128(state[2], rki[6]);
+        state[3] = _mm_aesdec_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[2] = _mm_aesdec_si128(state[2], rki[7]);
+        state[3] = _mm_aesdec_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[2] = _mm_aesdec_si128(state[2], rki[8]);
+        state[3] = _mm_aesdec_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[2] = _mm_aesdec_si128(state[2], rki[9]);
+        state[3] = _mm_aesdec_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesdeclast_si128(state[0], rki[10]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[10]);
+        state[2] = _mm_aesdeclast_si128(state[2], rki[10]);
+        state[3] = _mm_aesdeclast_si128(state[3], rki[10]);
+
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(plaintext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(plaintext + 48), state[3]);
+
+        plaintext += 4 * 16, ciphertext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[0] = _mm_aesdeclast_si128(state[0], rki[10]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[10]);
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+
+        plaintext += 2 * 16, ciphertext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)ciphertext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesdec_si128(state, rki[1]);
@@ -419,7 +623,7 @@ void aes192_enc_blocks(const std::uint8_t  round_key[13 * 16],
                        const std::uint8_t* plaintext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[13], state;
+    __m128i        rki[13];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -435,8 +639,124 @@ void aes192_enc_blocks(const std::uint8_t  round_key[13 * 16],
     rki[10] = _mm_loadu_si128(rk + 10);
     rki[11] = _mm_loadu_si128(rk + 11);
     rki[12] = _mm_loadu_si128(rk + 12);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(plaintext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(plaintext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[2] = _mm_aesenc_si128(state[2], rki[1]);
+        state[3] = _mm_aesenc_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[2] = _mm_aesenc_si128(state[2], rki[2]);
+        state[3] = _mm_aesenc_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[2] = _mm_aesenc_si128(state[2], rki[3]);
+        state[3] = _mm_aesenc_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[2] = _mm_aesenc_si128(state[2], rki[4]);
+        state[3] = _mm_aesenc_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[2] = _mm_aesenc_si128(state[2], rki[5]);
+        state[3] = _mm_aesenc_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[2] = _mm_aesenc_si128(state[2], rki[6]);
+        state[3] = _mm_aesenc_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[2] = _mm_aesenc_si128(state[2], rki[7]);
+        state[3] = _mm_aesenc_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[2] = _mm_aesenc_si128(state[2], rki[8]);
+        state[3] = _mm_aesenc_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[2] = _mm_aesenc_si128(state[2], rki[9]);
+        state[3] = _mm_aesenc_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[10]);
+        state[1] = _mm_aesenc_si128(state[1], rki[10]);
+        state[2] = _mm_aesenc_si128(state[2], rki[10]);
+        state[3] = _mm_aesenc_si128(state[3], rki[10]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[11]);
+        state[1] = _mm_aesenc_si128(state[1], rki[11]);
+        state[2] = _mm_aesenc_si128(state[2], rki[11]);
+        state[3] = _mm_aesenc_si128(state[3], rki[11]);
+
+        state[0] = _mm_aesenclast_si128(state[0], rki[12]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[12]);
+        state[2] = _mm_aesenclast_si128(state[2], rki[12]);
+        state[3] = _mm_aesenclast_si128(state[3], rki[12]);
+
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 48), state[3]);
+
+        ciphertext += 4 * 16, plaintext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[0] = _mm_aesenc_si128(state[0], rki[10]);
+        state[1] = _mm_aesenc_si128(state[1], rki[10]);
+        state[0] = _mm_aesenc_si128(state[0], rki[11]);
+        state[1] = _mm_aesenc_si128(state[1], rki[11]);
+        state[0] = _mm_aesenclast_si128(state[0], rki[12]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[12]);
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+
+        ciphertext += 2 * 16, plaintext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)plaintext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesenc_si128(state, rki[1]);
@@ -462,7 +782,7 @@ void aes192_dec_blocks(const std::uint8_t  round_key[13 * 16],
                        const std::uint8_t* ciphertext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[13], state;
+    __m128i        rki[13];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -478,8 +798,124 @@ void aes192_dec_blocks(const std::uint8_t  round_key[13 * 16],
     rki[10] = _mm_loadu_si128(rk + 10);
     rki[11] = _mm_loadu_si128(rk + 11);
     rki[12] = _mm_loadu_si128(rk + 12);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(ciphertext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(ciphertext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[2] = _mm_aesdec_si128(state[2], rki[1]);
+        state[3] = _mm_aesdec_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[2] = _mm_aesdec_si128(state[2], rki[2]);
+        state[3] = _mm_aesdec_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[2] = _mm_aesdec_si128(state[2], rki[3]);
+        state[3] = _mm_aesdec_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[2] = _mm_aesdec_si128(state[2], rki[4]);
+        state[3] = _mm_aesdec_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[2] = _mm_aesdec_si128(state[2], rki[5]);
+        state[3] = _mm_aesdec_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[2] = _mm_aesdec_si128(state[2], rki[6]);
+        state[3] = _mm_aesdec_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[2] = _mm_aesdec_si128(state[2], rki[7]);
+        state[3] = _mm_aesdec_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[2] = _mm_aesdec_si128(state[2], rki[8]);
+        state[3] = _mm_aesdec_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[2] = _mm_aesdec_si128(state[2], rki[9]);
+        state[3] = _mm_aesdec_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[10]);
+        state[1] = _mm_aesdec_si128(state[1], rki[10]);
+        state[2] = _mm_aesdec_si128(state[2], rki[10]);
+        state[3] = _mm_aesdec_si128(state[3], rki[10]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[11]);
+        state[1] = _mm_aesdec_si128(state[1], rki[11]);
+        state[2] = _mm_aesdec_si128(state[2], rki[11]);
+        state[3] = _mm_aesdec_si128(state[3], rki[11]);
+
+        state[0] = _mm_aesdeclast_si128(state[0], rki[12]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[12]);
+        state[2] = _mm_aesdeclast_si128(state[2], rki[12]);
+        state[3] = _mm_aesdeclast_si128(state[3], rki[12]);
+
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(plaintext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(plaintext + 48), state[3]);
+
+        plaintext += 4 * 16, ciphertext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[0] = _mm_aesdec_si128(state[0], rki[10]);
+        state[1] = _mm_aesdec_si128(state[1], rki[10]);
+        state[0] = _mm_aesdec_si128(state[0], rki[11]);
+        state[1] = _mm_aesdec_si128(state[1], rki[11]);
+        state[0] = _mm_aesdeclast_si128(state[0], rki[12]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[12]);
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+
+        plaintext += 2 * 16, ciphertext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)ciphertext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesdec_si128(state, rki[1]);
@@ -567,7 +1003,7 @@ void aes256_enc_blocks(const std::uint8_t  round_key[15 * 16],
                        const std::uint8_t* plaintext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[15], state;
+    __m128i        rki[15];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -585,8 +1021,138 @@ void aes256_enc_blocks(const std::uint8_t  round_key[15 * 16],
     rki[12] = _mm_loadu_si128(rk + 12);
     rki[13] = _mm_loadu_si128(rk + 13);
     rki[14] = _mm_loadu_si128(rk + 14);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(plaintext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(plaintext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[2] = _mm_aesenc_si128(state[2], rki[1]);
+        state[3] = _mm_aesenc_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[2] = _mm_aesenc_si128(state[2], rki[2]);
+        state[3] = _mm_aesenc_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[2] = _mm_aesenc_si128(state[2], rki[3]);
+        state[3] = _mm_aesenc_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[2] = _mm_aesenc_si128(state[2], rki[4]);
+        state[3] = _mm_aesenc_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[2] = _mm_aesenc_si128(state[2], rki[5]);
+        state[3] = _mm_aesenc_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[2] = _mm_aesenc_si128(state[2], rki[6]);
+        state[3] = _mm_aesenc_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[2] = _mm_aesenc_si128(state[2], rki[7]);
+        state[3] = _mm_aesenc_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[2] = _mm_aesenc_si128(state[2], rki[8]);
+        state[3] = _mm_aesenc_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[2] = _mm_aesenc_si128(state[2], rki[9]);
+        state[3] = _mm_aesenc_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[10]);
+        state[1] = _mm_aesenc_si128(state[1], rki[10]);
+        state[2] = _mm_aesenc_si128(state[2], rki[10]);
+        state[3] = _mm_aesenc_si128(state[3], rki[10]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[11]);
+        state[1] = _mm_aesenc_si128(state[1], rki[11]);
+        state[2] = _mm_aesenc_si128(state[2], rki[11]);
+        state[3] = _mm_aesenc_si128(state[3], rki[11]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[12]);
+        state[1] = _mm_aesenc_si128(state[1], rki[12]);
+        state[2] = _mm_aesenc_si128(state[2], rki[12]);
+        state[3] = _mm_aesenc_si128(state[3], rki[12]);
+
+        state[0] = _mm_aesenc_si128(state[0], rki[13]);
+        state[1] = _mm_aesenc_si128(state[1], rki[13]);
+        state[2] = _mm_aesenc_si128(state[2], rki[13]);
+        state[3] = _mm_aesenc_si128(state[3], rki[13]);
+
+        state[0] = _mm_aesenclast_si128(state[0], rki[14]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[14]);
+        state[2] = _mm_aesenclast_si128(state[2], rki[14]);
+        state[3] = _mm_aesenclast_si128(state[3], rki[14]);
+
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 48), state[3]);
+
+        ciphertext += 4 * 16, plaintext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)plaintext);
+        state[1] = _mm_loadu_si128((const __m128i*)(plaintext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesenc_si128(state[0], rki[1]);
+        state[1] = _mm_aesenc_si128(state[1], rki[1]);
+        state[0] = _mm_aesenc_si128(state[0], rki[2]);
+        state[1] = _mm_aesenc_si128(state[1], rki[2]);
+        state[0] = _mm_aesenc_si128(state[0], rki[3]);
+        state[1] = _mm_aesenc_si128(state[1], rki[3]);
+        state[0] = _mm_aesenc_si128(state[0], rki[4]);
+        state[1] = _mm_aesenc_si128(state[1], rki[4]);
+        state[0] = _mm_aesenc_si128(state[0], rki[5]);
+        state[1] = _mm_aesenc_si128(state[1], rki[5]);
+        state[0] = _mm_aesenc_si128(state[0], rki[6]);
+        state[1] = _mm_aesenc_si128(state[1], rki[6]);
+        state[0] = _mm_aesenc_si128(state[0], rki[7]);
+        state[1] = _mm_aesenc_si128(state[1], rki[7]);
+        state[0] = _mm_aesenc_si128(state[0], rki[8]);
+        state[1] = _mm_aesenc_si128(state[1], rki[8]);
+        state[0] = _mm_aesenc_si128(state[0], rki[9]);
+        state[1] = _mm_aesenc_si128(state[1], rki[9]);
+        state[0] = _mm_aesenc_si128(state[0], rki[10]);
+        state[1] = _mm_aesenc_si128(state[1], rki[10]);
+        state[0] = _mm_aesenc_si128(state[0], rki[11]);
+        state[1] = _mm_aesenc_si128(state[1], rki[11]);
+        state[0] = _mm_aesenc_si128(state[0], rki[12]);
+        state[1] = _mm_aesenc_si128(state[1], rki[12]);
+        state[0] = _mm_aesenc_si128(state[0], rki[13]);
+        state[1] = _mm_aesenc_si128(state[1], rki[13]);
+        state[0] = _mm_aesenclast_si128(state[0], rki[14]);
+        state[1] = _mm_aesenclast_si128(state[1], rki[14]);
+        _mm_storeu_si128((__m128i*)ciphertext, state[0]);
+        _mm_storeu_si128((__m128i*)(ciphertext + 16), state[1]);
+
+        ciphertext += 2 * 16, plaintext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)plaintext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesenc_si128(state, rki[1]);
@@ -614,7 +1180,7 @@ void aes256_dec_blocks(const std::uint8_t  round_key[15 * 16],
                        const std::uint8_t* ciphertext,
                        std::size_t         block_num) noexcept
 {
-    __m128i        rki[15], state;
+    __m128i        rki[15];
     const __m128i* rk = (const __m128i*)(round_key);
 
     rki[0]  = _mm_loadu_si128(rk + 0);
@@ -632,8 +1198,138 @@ void aes256_dec_blocks(const std::uint8_t  round_key[15 * 16],
     rki[12] = _mm_loadu_si128(rk + 12);
     rki[13] = _mm_loadu_si128(rk + 13);
     rki[14] = _mm_loadu_si128(rk + 14);
+    while (block_num >= 4)
+    {
+        __m128i state[4];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[2] = _mm_loadu_si128((const __m128i*)(ciphertext + 32));
+        state[3] = _mm_loadu_si128((const __m128i*)(ciphertext + 48));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[2] = _mm_xor_si128(state[2], rki[0]);
+        state[3] = _mm_xor_si128(state[3], rki[0]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[2] = _mm_aesdec_si128(state[2], rki[1]);
+        state[3] = _mm_aesdec_si128(state[3], rki[1]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[2] = _mm_aesdec_si128(state[2], rki[2]);
+        state[3] = _mm_aesdec_si128(state[3], rki[2]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[2] = _mm_aesdec_si128(state[2], rki[3]);
+        state[3] = _mm_aesdec_si128(state[3], rki[3]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[2] = _mm_aesdec_si128(state[2], rki[4]);
+        state[3] = _mm_aesdec_si128(state[3], rki[4]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[2] = _mm_aesdec_si128(state[2], rki[5]);
+        state[3] = _mm_aesdec_si128(state[3], rki[5]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[2] = _mm_aesdec_si128(state[2], rki[6]);
+        state[3] = _mm_aesdec_si128(state[3], rki[6]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[2] = _mm_aesdec_si128(state[2], rki[7]);
+        state[3] = _mm_aesdec_si128(state[3], rki[7]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[2] = _mm_aesdec_si128(state[2], rki[8]);
+        state[3] = _mm_aesdec_si128(state[3], rki[8]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[2] = _mm_aesdec_si128(state[2], rki[9]);
+        state[3] = _mm_aesdec_si128(state[3], rki[9]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[10]);
+        state[1] = _mm_aesdec_si128(state[1], rki[10]);
+        state[2] = _mm_aesdec_si128(state[2], rki[10]);
+        state[3] = _mm_aesdec_si128(state[3], rki[10]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[11]);
+        state[1] = _mm_aesdec_si128(state[1], rki[11]);
+        state[2] = _mm_aesdec_si128(state[2], rki[11]);
+        state[3] = _mm_aesdec_si128(state[3], rki[11]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[12]);
+        state[1] = _mm_aesdec_si128(state[1], rki[12]);
+        state[2] = _mm_aesdec_si128(state[2], rki[12]);
+        state[3] = _mm_aesdec_si128(state[3], rki[12]);
+
+        state[0] = _mm_aesdec_si128(state[0], rki[13]);
+        state[1] = _mm_aesdec_si128(state[1], rki[13]);
+        state[2] = _mm_aesdec_si128(state[2], rki[13]);
+        state[3] = _mm_aesdec_si128(state[3], rki[13]);
+
+        state[0] = _mm_aesdeclast_si128(state[0], rki[14]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[14]);
+        state[2] = _mm_aesdeclast_si128(state[2], rki[14]);
+        state[3] = _mm_aesdeclast_si128(state[3], rki[14]);
+
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+        _mm_storeu_si128((__m128i*)(plaintext + 32), state[2]);
+        _mm_storeu_si128((__m128i*)(plaintext + 48), state[3]);
+
+        plaintext += 4 * 16, ciphertext += 4 * 16, block_num -= 4;
+    }
+    while (block_num >= 2)
+    {
+        __m128i state[2];
+        state[0] = _mm_loadu_si128((const __m128i*)ciphertext);
+        state[1] = _mm_loadu_si128((const __m128i*)(ciphertext + 16));
+        state[0] = _mm_xor_si128(state[0], rki[0]);
+        state[1] = _mm_xor_si128(state[1], rki[0]);
+        state[0] = _mm_aesdec_si128(state[0], rki[1]);
+        state[1] = _mm_aesdec_si128(state[1], rki[1]);
+        state[0] = _mm_aesdec_si128(state[0], rki[2]);
+        state[1] = _mm_aesdec_si128(state[1], rki[2]);
+        state[0] = _mm_aesdec_si128(state[0], rki[3]);
+        state[1] = _mm_aesdec_si128(state[1], rki[3]);
+        state[0] = _mm_aesdec_si128(state[0], rki[4]);
+        state[1] = _mm_aesdec_si128(state[1], rki[4]);
+        state[0] = _mm_aesdec_si128(state[0], rki[5]);
+        state[1] = _mm_aesdec_si128(state[1], rki[5]);
+        state[0] = _mm_aesdec_si128(state[0], rki[6]);
+        state[1] = _mm_aesdec_si128(state[1], rki[6]);
+        state[0] = _mm_aesdec_si128(state[0], rki[7]);
+        state[1] = _mm_aesdec_si128(state[1], rki[7]);
+        state[0] = _mm_aesdec_si128(state[0], rki[8]);
+        state[1] = _mm_aesdec_si128(state[1], rki[8]);
+        state[0] = _mm_aesdec_si128(state[0], rki[9]);
+        state[1] = _mm_aesdec_si128(state[1], rki[9]);
+        state[0] = _mm_aesdec_si128(state[0], rki[10]);
+        state[1] = _mm_aesdec_si128(state[1], rki[10]);
+        state[0] = _mm_aesdec_si128(state[0], rki[11]);
+        state[1] = _mm_aesdec_si128(state[1], rki[11]);
+        state[0] = _mm_aesdec_si128(state[0], rki[12]);
+        state[1] = _mm_aesdec_si128(state[1], rki[12]);
+        state[0] = _mm_aesdec_si128(state[0], rki[13]);
+        state[1] = _mm_aesdec_si128(state[1], rki[13]);
+        state[0] = _mm_aesdeclast_si128(state[0], rki[14]);
+        state[1] = _mm_aesdeclast_si128(state[1], rki[14]);
+        _mm_storeu_si128((__m128i*)plaintext, state[0]);
+        _mm_storeu_si128((__m128i*)(plaintext + 16), state[1]);
+
+        plaintext += 2 * 16, ciphertext += 2 * 16, block_num -= 2;
+    }
     while (block_num)
     {
+        __m128i state;
         state = _mm_loadu_si128((const __m128i*)ciphertext);
         state = _mm_xor_si128(state, rki[0]);
         state = _mm_aesdec_si128(state, rki[1]);
