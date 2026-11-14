@@ -285,15 +285,13 @@ static int add_carry_u128(std::uint64_t* self_h,
     *self_l += other;
     if (*self_l < tl)
     {
-        th = *self_h;
-        // *self_h++;
+        ++*self_h;
         c += (int)(*self_h < th);
     }
     return c;
 }
 
-static int sha224_256_update_blocks(std::uint8_t        state[32],
-                                    std::uint64_t*      data_bits,
+static int sha224_256_update_blocks(SHA224_256Context*  ctx,
                                     const std::uint8_t* in,
                                     std::size_t         block_num) noexcept
 {
@@ -301,31 +299,30 @@ static int sha224_256_update_blocks(std::uint8_t        state[32],
     {
         return -1;
     }
-    if (add_carry_u64(data_bits, block_num * 512))
+    if (add_carry_u64(&ctx->data_bits, block_num * 512))
     {
         return -1;
     }
     while (block_num)
     {
-        sha224_256_compress_block((std::uint32_t*)state, in);
+        sha224_256_compress_block((std::uint32_t*)ctx->state, in);
         in += 64;
         block_num--;
     }
     return 0;
 }
 
-static int sha224_256_final_n(std::uint8_t        state[32],
-                              std::uint64_t*      data_bits,
+static int sha224_256_final_n(SHA224_256Context*  ctx,
                               std::uint8_t*       digest,
                               std::size_t         digest_size,
                               const std::uint8_t* in,
-                              std::size_t         inl)
+                              std::size_t         inl) noexcept
 {
     if (inl > UINT64_MAX / 8)
     {
         return -1;
     }
-    if (add_carry_u64(data_bits, inl * 8))
+    if (add_carry_u64(&ctx->data_bits, inl * 8))
     {
         return -1;
     }
@@ -334,34 +331,32 @@ static int sha224_256_final_n(std::uint8_t        state[32],
     std::uint8_t buf[64 * 2];
     std::size_t  buf_size = 0;
     std::memcpy(buf, in, inl);
-    buf_size += inl;                           // update
-    buf[buf_size] = 0x80;                      // 10..0
-    buf_size += 1;                             // update
-    std::memset(buf + buf_size, 0, pad_num);   // pad 0
-    buf_size += pad_num;                       // update
-    MEM_STORE64BE(buf + buf_size, *data_bits); //
-    buf_size += 8;                             // update
+    buf_size += inl;                               // update
+    buf[buf_size] = 0x80;                          // 10..0
+    buf_size += 1;                                 // update
+    std::memset(buf + buf_size, 0, pad_num);       // pad 0
+    buf_size += pad_num;                           // update
+    MEM_STORE64BE(buf + buf_size, ctx->data_bits); //
+    buf_size += 8;                                 // update
     // compress
     for (size_t i = 0; i < buf_size; i += 64)
     {
-        sha224_256_compress_block((std::uint32_t*)state, buf + i);
+        sha224_256_compress_block((std::uint32_t*)ctx->state, buf + i);
     }
     // output digest
-    MEM_STORE32BE(buf + 4 * 0, ((std::uint32_t*)state)[0]);
-    MEM_STORE32BE(buf + 4 * 1, ((std::uint32_t*)state)[1]);
-    MEM_STORE32BE(buf + 4 * 2, ((std::uint32_t*)state)[2]);
-    MEM_STORE32BE(buf + 4 * 3, ((std::uint32_t*)state)[3]);
-    MEM_STORE32BE(buf + 4 * 4, ((std::uint32_t*)state)[4]);
-    MEM_STORE32BE(buf + 4 * 5, ((std::uint32_t*)state)[5]);
-    MEM_STORE32BE(buf + 4 * 6, ((std::uint32_t*)state)[6]);
-    MEM_STORE32BE(buf + 4 * 7, ((std::uint32_t*)state)[7]);
+    MEM_STORE32BE(buf + 4 * 0, ((std::uint32_t*)ctx->state)[0]);
+    MEM_STORE32BE(buf + 4 * 1, ((std::uint32_t*)ctx->state)[1]);
+    MEM_STORE32BE(buf + 4 * 2, ((std::uint32_t*)ctx->state)[2]);
+    MEM_STORE32BE(buf + 4 * 3, ((std::uint32_t*)ctx->state)[3]);
+    MEM_STORE32BE(buf + 4 * 4, ((std::uint32_t*)ctx->state)[4]);
+    MEM_STORE32BE(buf + 4 * 5, ((std::uint32_t*)ctx->state)[5]);
+    MEM_STORE32BE(buf + 4 * 6, ((std::uint32_t*)ctx->state)[6]);
+    MEM_STORE32BE(buf + 4 * 7, ((std::uint32_t*)ctx->state)[7]);
     std::memcpy(digest, buf, digest_size);
     return 0;
 }
 
-static int sha384_512_update_blocks(std::uint8_t        state[64],
-                                    std::uint64_t*      data_bits_h,
-                                    std::uint64_t*      data_bits_l,
+static int sha384_512_update_blocks(SHA384_512Context*  ctx,
                                     const std::uint8_t* in,
                                     std::size_t         block_num) noexcept
 {
@@ -369,33 +364,31 @@ static int sha384_512_update_blocks(std::uint8_t        state[64],
     {
         return -1;
     }
-    if (add_carry_u128(data_bits_h, data_bits_l, block_num * 1024))
+    if (add_carry_u128(&ctx->data_bits_h, &ctx->data_bits_l, block_num * 1024))
     {
         return -1;
     }
 
     while (block_num)
     {
-        sha384_512_compress_block((std::uint64_t*)state, in);
+        sha384_512_compress_block((std::uint64_t*)ctx->state, in);
         in += 128;
         block_num--;
     }
     return 0;
 }
 
-static int sha384_512_final_n(std::uint8_t        state[64],
-                              std::uint64_t*      data_bits_h,
-                              std::uint64_t*      data_bits_l,
+static int sha384_512_final_n(SHA384_512Context*  ctx,
                               uint8_t*            digest,
                               size_t              digest_size,
                               const std::uint8_t* in,
-                              std::size_t         inl)
+                              std::size_t         inl) noexcept
 {
     if (inl > UINT64_MAX / 8)
     {
         return -1;
     }
-    if (add_carry_u128(data_bits_h, data_bits_l, inl * 8))
+    if (add_carry_u128(&ctx->data_bits_h, &ctx->data_bits_l, inl * 8))
     {
         return -1;
     }
@@ -404,211 +397,183 @@ static int sha384_512_final_n(std::uint8_t        state[64],
     std::uint8_t buf[128 * 2];
     std::size_t  buf_size = 0;
     std::memcpy(buf, in, inl);
-    buf_size += inl;                             // update
-    buf[buf_size] = 0x80;                        // 10..0
-    buf_size += 1;                               // update
-    std::memset(buf + buf_size, 0, pad_num);     // pad 0
-    buf_size += pad_num;                         // update
-    MEM_STORE64BE(buf + buf_size, *data_bits_h); //
+    buf_size += inl;                                 // update
+    buf[buf_size] = 0x80;                            // 10..0
+    buf_size += 1;                                   // update
+    std::memset(buf + buf_size, 0, pad_num);         // pad 0
+    buf_size += pad_num;                             // update
+    MEM_STORE64BE(buf + buf_size, ctx->data_bits_h); //
     buf_size += 8;
-    MEM_STORE64BE(buf + buf_size, *data_bits_l); //
-    buf_size += 8;                               // update
+    MEM_STORE64BE(buf + buf_size, ctx->data_bits_l); //
+    buf_size += 8;                                   // update
     // compress
     for (size_t i = 0; i < buf_size; i += 128)
     {
-        sha384_512_compress_block(((std::uint64_t*)state), buf + i);
+        sha384_512_compress_block(((std::uint64_t*)ctx->state), buf + i);
     }
     // output digest
-    MEM_STORE64BE(buf + 8 * 0, ((std::uint64_t*)state)[0]);
-    MEM_STORE64BE(buf + 8 * 1, ((std::uint64_t*)state)[1]);
-    MEM_STORE64BE(buf + 8 * 2, ((std::uint64_t*)state)[2]);
-    MEM_STORE64BE(buf + 8 * 3, ((std::uint64_t*)state)[3]);
-    MEM_STORE64BE(buf + 8 * 4, ((std::uint64_t*)state)[4]);
-    MEM_STORE64BE(buf + 8 * 5, ((std::uint64_t*)state)[5]);
-    MEM_STORE64BE(buf + 8 * 6, ((std::uint64_t*)state)[6]);
-    MEM_STORE64BE(buf + 8 * 7, ((std::uint64_t*)state)[7]);
+    MEM_STORE64BE(buf + 8 * 0, ((std::uint64_t*)ctx->state)[0]);
+    MEM_STORE64BE(buf + 8 * 1, ((std::uint64_t*)ctx->state)[1]);
+    MEM_STORE64BE(buf + 8 * 2, ((std::uint64_t*)ctx->state)[2]);
+    MEM_STORE64BE(buf + 8 * 3, ((std::uint64_t*)ctx->state)[3]);
+    MEM_STORE64BE(buf + 8 * 4, ((std::uint64_t*)ctx->state)[4]);
+    MEM_STORE64BE(buf + 8 * 5, ((std::uint64_t*)ctx->state)[5]);
+    MEM_STORE64BE(buf + 8 * 6, ((std::uint64_t*)ctx->state)[6]);
+    MEM_STORE64BE(buf + 8 * 7, ((std::uint64_t*)ctx->state)[7]);
     memcpy(digest, buf, digest_size);
     return 0;
 }
 
-void sha224_init(std::uint8_t state[32], std::uint64_t* data_bits) noexcept
+void sha224_init(SHA224_256Context* ctx) noexcept
 {
     static const std::uint32_t SHA224_H0[8] = {
         0xC1059ED8, 0x367CD507, 0x3070DD17, 0xF70E5939,
         0xFFC00B31, 0x68581511, 0x64F98FA7, 0xBEFA4FA4,
     };
-    ((std::uint32_t*)state)[0] = SHA224_H0[0];
-    ((std::uint32_t*)state)[1] = SHA224_H0[1];
-    ((std::uint32_t*)state)[2] = SHA224_H0[2];
-    ((std::uint32_t*)state)[3] = SHA224_H0[3];
-    ((std::uint32_t*)state)[4] = SHA224_H0[4];
-    ((std::uint32_t*)state)[5] = SHA224_H0[5];
-    ((std::uint32_t*)state)[6] = SHA224_H0[6];
-    ((std::uint32_t*)state)[7] = SHA224_H0[7];
-    *data_bits                 = 0;
+    ((std::uint32_t*)ctx->state)[0] = SHA224_H0[0];
+    ((std::uint32_t*)ctx->state)[1] = SHA224_H0[1];
+    ((std::uint32_t*)ctx->state)[2] = SHA224_H0[2];
+    ((std::uint32_t*)ctx->state)[3] = SHA224_H0[3];
+    ((std::uint32_t*)ctx->state)[4] = SHA224_H0[4];
+    ((std::uint32_t*)ctx->state)[5] = SHA224_H0[5];
+    ((std::uint32_t*)ctx->state)[6] = SHA224_H0[6];
+    ((std::uint32_t*)ctx->state)[7] = SHA224_H0[7];
+    ctx->data_bits                  = 0;
 }
 
-void sha224_reset(std::uint8_t state[32], std::uint64_t* data_bits) noexcept
+void sha224_reset(SHA224_256Context* ctx) noexcept
 {
-    sha224_init(state, data_bits);
+    sha224_init(ctx);
 }
 
-int sha224_update_blocks(std::uint8_t        state[32],
-                         std::uint64_t*      data_bits,
+int sha224_update_blocks(SHA224_256Context*  ctx,
                          const std::uint8_t* in,
                          std::size_t         block_num) noexcept
 {
-    return sha224_256_update_blocks(state, data_bits, in, block_num);
+    return sha224_256_update_blocks(ctx, in, block_num);
 }
 
-int sha224_final_block(std::uint8_t        state[32],
-                       std::uint64_t*      data_bits,
+int sha224_final_block(SHA224_256Context*  ctx,
                        std::uint8_t        digest[28],
                        const std::uint8_t* in,
                        std::size_t         inl) noexcept
 {
-    return sha224_256_final_n(state, data_bits, digest, 28, in, inl);
+    return sha224_256_final_n(ctx, digest, 28, in, inl);
 }
 
-void sha256_init(std::uint8_t state[32], std::uint64_t* data_bits) noexcept
+void sha256_init(SHA224_256Context* ctx) noexcept
 {
     static const uint32_t SHA256_H0[8] = {
         0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
         0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
     };
-    ((std::uint32_t*)state)[0] = SHA256_H0[0];
-    ((std::uint32_t*)state)[1] = SHA256_H0[1];
-    ((std::uint32_t*)state)[2] = SHA256_H0[2];
-    ((std::uint32_t*)state)[3] = SHA256_H0[3];
-    ((std::uint32_t*)state)[4] = SHA256_H0[4];
-    ((std::uint32_t*)state)[5] = SHA256_H0[5];
-    ((std::uint32_t*)state)[6] = SHA256_H0[6];
-    ((std::uint32_t*)state)[7] = SHA256_H0[7];
-    *data_bits                 = 0;
+    ((std::uint32_t*)ctx->state)[0] = SHA256_H0[0];
+    ((std::uint32_t*)ctx->state)[1] = SHA256_H0[1];
+    ((std::uint32_t*)ctx->state)[2] = SHA256_H0[2];
+    ((std::uint32_t*)ctx->state)[3] = SHA256_H0[3];
+    ((std::uint32_t*)ctx->state)[4] = SHA256_H0[4];
+    ((std::uint32_t*)ctx->state)[5] = SHA256_H0[5];
+    ((std::uint32_t*)ctx->state)[6] = SHA256_H0[6];
+    ((std::uint32_t*)ctx->state)[7] = SHA256_H0[7];
+    ctx->data_bits                  = 0;
 }
 
-void sha256_reset(std::uint8_t state[32], std::uint64_t* data_bits) noexcept
+void sha256_reset(SHA224_256Context* ctx) noexcept
 {
-    sha256_init(state, data_bits);
+    sha256_init(ctx);
 }
 
-int sha256_update_blocks(std::uint8_t        state[32],
-                         std::uint64_t*      data_bits,
+int sha256_update_blocks(SHA224_256Context*  ctx,
                          const std::uint8_t* in,
                          std::size_t         block_num) noexcept
 {
-    return sha224_256_update_blocks(state, data_bits, in, block_num);
+    return sha224_256_update_blocks(ctx, in, block_num);
 }
 
-int sha256_final_block(std::uint8_t        state[32],
-                       std::uint64_t*      data_bits,
+int sha256_final_block(SHA224_256Context*  ctx,
                        std::uint8_t        digest[32],
                        const std::uint8_t* in,
                        std::size_t         inl) noexcept
 {
-    return sha224_256_final_n(state, data_bits, digest, 32, in, inl);
+    return sha224_256_final_n(ctx, digest, 32, in, inl);
 }
 
-void sha384_init(std::uint8_t   state[64],
-                 std::uint64_t* data_bits_h,
-                 std::uint64_t* data_bits_l) noexcept
+void sha384_init(SHA384_512Context* ctx) noexcept
 {
     static std::uint64_t SHA384_H0[8] = {
         0xCBBB9D5DC1059ED8ULL, 0x629A292A367CD507ULL, 0x9159015A3070DD17ULL,
         0x152FECD8F70E5939ULL, 0x67332667FFC00B31ULL, 0x8EB44A8768581511ULL,
         0xDB0C2E0D64F98FA7ULL, 0x47B5481DBEFA4FA4ULL,
     };
-    ((std::uint64_t*)(state))[0] = SHA384_H0[0];
-    ((std::uint64_t*)(state))[1] = SHA384_H0[1];
-    ((std::uint64_t*)(state))[2] = SHA384_H0[2];
-    ((std::uint64_t*)(state))[3] = SHA384_H0[3];
-    ((std::uint64_t*)(state))[4] = SHA384_H0[4];
-    ((std::uint64_t*)(state))[5] = SHA384_H0[5];
-    ((std::uint64_t*)(state))[6] = SHA384_H0[6];
-    ((std::uint64_t*)(state))[7] = SHA384_H0[7];
-    *data_bits_h                 = 0;
-    *data_bits_l                 = 0;
+    ((std::uint64_t*)(ctx->state))[0] = SHA384_H0[0];
+    ((std::uint64_t*)(ctx->state))[1] = SHA384_H0[1];
+    ((std::uint64_t*)(ctx->state))[2] = SHA384_H0[2];
+    ((std::uint64_t*)(ctx->state))[3] = SHA384_H0[3];
+    ((std::uint64_t*)(ctx->state))[4] = SHA384_H0[4];
+    ((std::uint64_t*)(ctx->state))[5] = SHA384_H0[5];
+    ((std::uint64_t*)(ctx->state))[6] = SHA384_H0[6];
+    ((std::uint64_t*)(ctx->state))[7] = SHA384_H0[7];
+    ctx->data_bits_h                  = 0;
+    ctx->data_bits_l                  = 0;
 }
 
-void sha384_reset(std::uint8_t   state[64],
-                  std::uint64_t* data_bits_h,
-                  std::uint64_t* data_bits_l) noexcept
+void sha384_reset(SHA384_512Context* ctx) noexcept
 {
-    sha384_init(state, data_bits_h, data_bits_l);
+    sha384_init(ctx);
 }
 
-int sha384_update_blocks(std::uint8_t        state[64],
-                         std::uint64_t*      data_bits_h,
-                         std::uint64_t*      data_bits_l,
+int sha384_update_blocks(SHA384_512Context*  ctx,
                          const std::uint8_t* in,
                          std::size_t         block_num) noexcept
 {
-    return sha384_512_update_blocks(                   //
-        state, data_bits_h, data_bits_l, in, block_num //
-    );                                                 //
+    return sha384_512_update_blocks(ctx, in, block_num);
 }
 
-int sha384_final_block(std::uint8_t        state[64],
-                       std::uint64_t*      data_bits_h,
-                       std::uint64_t*      data_bits_l,
+int sha384_final_block(SHA384_512Context*  ctx,
                        std::uint8_t        digest[48],
                        const std::uint8_t* in,
                        std::size_t         inl) noexcept
 {
-    return sha384_512_final_n(                               //
-        state, data_bits_h, data_bits_l, digest, 48, in, inl //
-    );                                                       //
+    return sha384_512_final_n(ctx, digest, 48, in, inl);
 }
 
-void sha512_init(std::uint8_t   state[64],
-                 std::uint64_t* data_bits_h,
-                 std::uint64_t* data_bits_l) noexcept
+void sha512_init(SHA384_512Context* ctx) noexcept
 {
     static std::uint64_t SHA512_H0[8] = {
         0x6A09E667F3BCC908ULL, 0xBB67AE8584CAA73BULL, 0x3C6EF372FE94F82BULL,
         0xA54FF53A5F1D36F1ULL, 0x510E527FADE682D1ULL, 0x9B05688C2B3E6C1FULL,
         0x1F83D9ABFB41BD6BULL, 0x5BE0CD19137E2179ULL,
     };
-    ((std::uint64_t*)(state))[0] = SHA512_H0[0];
-    ((std::uint64_t*)(state))[1] = SHA512_H0[1];
-    ((std::uint64_t*)(state))[2] = SHA512_H0[2];
-    ((std::uint64_t*)(state))[3] = SHA512_H0[3];
-    ((std::uint64_t*)(state))[4] = SHA512_H0[4];
-    ((std::uint64_t*)(state))[5] = SHA512_H0[5];
-    ((std::uint64_t*)(state))[6] = SHA512_H0[6];
-    ((std::uint64_t*)(state))[7] = SHA512_H0[7];
-    *data_bits_h                 = 0;
-    *data_bits_l                 = 0;
+    ((std::uint64_t*)(ctx->state))[0] = SHA512_H0[0];
+    ((std::uint64_t*)(ctx->state))[1] = SHA512_H0[1];
+    ((std::uint64_t*)(ctx->state))[2] = SHA512_H0[2];
+    ((std::uint64_t*)(ctx->state))[3] = SHA512_H0[3];
+    ((std::uint64_t*)(ctx->state))[4] = SHA512_H0[4];
+    ((std::uint64_t*)(ctx->state))[5] = SHA512_H0[5];
+    ((std::uint64_t*)(ctx->state))[6] = SHA512_H0[6];
+    ((std::uint64_t*)(ctx->state))[7] = SHA512_H0[7];
+    ctx->data_bits_h                  = 0;
+    ctx->data_bits_l                  = 0;
 }
 
-void sha512_reset(std::uint8_t   state[64],
-                  std::uint64_t* data_bits_h,
-                  std::uint64_t* data_bits_l) noexcept
+void sha512_reset(SHA384_512Context* ctx) noexcept
 {
-    sha512_init(state, data_bits_h, data_bits_l);
+    sha512_init(ctx);
 }
 
-int sha512_update_blocks(std::uint8_t        state[64],
-                         std::uint64_t*      data_bits_h,
-                         std::uint64_t*      data_bits_l,
+int sha512_update_blocks(SHA384_512Context*  ctx,
                          const std::uint8_t* in,
                          std::size_t         block_num) noexcept
 {
-    return sha384_512_update_blocks(                   //
-        state, data_bits_h, data_bits_l, in, block_num //
-    );                                                 //
+    return sha384_512_update_blocks(ctx, in, block_num);
 }
 
-int sha512_final_block(std::uint8_t        state[64],
-                       std::uint64_t*      data_bits_h,
-                       std::uint64_t*      data_bits_l,
+int sha512_final_block(SHA384_512Context*  ctx,
                        std::uint8_t        digest[64],
                        const std::uint8_t* in,
                        std::size_t         inl) noexcept
 {
-    return sha384_512_final_n(                               //
-        state, data_bits_h, data_bits_l, digest, 64, in, inl //
-    );                                                       //
+    return sha384_512_final_n(ctx, digest, 64, in, inl);
 }
 
 } // namespace common

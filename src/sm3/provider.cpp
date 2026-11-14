@@ -1,32 +1,45 @@
-#include <gmlib/sm3/sm3.h>
+#include <gmlib/sm3/provider.h>
 
-#include <cstring>
-#include <stdexcept>
+#include <array>
 
-#include "provider_sm3_common.h"
+#if defined(SUPPORT_SM3_YANG15)
 #include "provider_sm3_yang15.h"
+#endif
+#include "provider_sm3_common.h"
 
 namespace sm3 {
 
-hash_lib::Hash::HashPtr SM3::create_hash(const char* provider)
-{
+using namespace hash_lib::impl;
+
+static const HashProviderEntry* const sm3_providers[] = {
 #if defined(SUPPORT_SM3_YANG15)
-    if (internal::yang15::provider_available())
-    {
-        if (provider == nullptr || std::strcmp(provider, "yang15") == 0)
-        {
-            return internal::yang15::create_hash();
-        }
-    }
+    &internal::yang15::provider,
 #endif
-    if (internal::common::provider_available())
+    &internal::common::provider,
+};
+
+const SM3Provider* get_sm3_provider(const char* algo_name) noexcept
+{
+    if (algo_name == nullptr)
     {
-        if (provider == nullptr || std::strcmp(provider, "common") == 0)
-        {
-            return internal::common::create_hash();
-        }
+        static const auto* default_provider = get_provider(  //
+            nullptr, sm3_providers, std::size(sm3_providers) //
+        );                                                   //
+        return default_provider;
     }
-    throw std::runtime_error("No provider available");
+    return get_provider(algo_name, sm3_providers, std::size(sm3_providers));
+}
+
+const char* const* get_sm3_supported_provider_names() noexcept
+{
+    static const auto names = []() {
+        std::array<const char*, std::size(sm3_providers) + 1> result{};
+        get_supported_provider_names(                              //
+            result.data(), sm3_providers, std::size(sm3_providers) //
+        );                                                         //
+        return result;
+    }();
+    return names.data();
 }
 
 } // namespace sm3

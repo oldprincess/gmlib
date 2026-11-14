@@ -1,341 +1,187 @@
-#include <gmlib/hash_lib/impl/hash_impl.h>
+#include "provider_sha2_common.h"
 
 #include <stdexcept>
 
-#include "provider_sha2_common.h"
 #include "sha2_common.h"
 
 namespace sha2::internal::common {
 
-// =====================================================
-// SHA224Impl
-// =====================================================
+using namespace hash_lib::impl;
 
-class SHA224Impl : public hash_lib::impl::HashImpl<64>
+struct SHA224Traits
 {
-private:
-    std::uint8_t  state_[32];
-    std::uint64_t data_bits_;
+    static constexpr const char* NAME              = "SHA224";
+    static constexpr const char* ALGO_NAME         = SHA2_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SHA224_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SHA224_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SHA224_SECURITY_STRENGTH;
 
-public:
-    SHA224Impl() noexcept
+    using Context = SHA224_256Context;
+
+    static bool is_available() noexcept
     {
-        sha224_init(state_, &data_bits_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SHA224";
-    }
+    static constexpr auto init  = sha224_init;
+    static constexpr auto reset = sha224_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SHA2_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 28;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 14;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<64>::reset();
-        sha224_reset(state_, &data_bits_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SHA224Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sha224_update_blocks(state_, &data_bits_, in, block_num);
-        if (ret != 0)
+        if (sha224_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sha2 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sha224_final_block(state_, &data_bits_, digest, in, inl);
-        if (ret != 0)
+        if (sha224_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sha2 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-// =====================================================
-// SHA256Impl
-// =====================================================
-
-class SHA256Impl : public hash_lib::impl::HashImpl<64>
+struct SHA256Traits
 {
-private:
-    std::uint8_t  state_[32];
-    std::uint64_t data_bits_;
+    static constexpr const char* NAME              = "SHA256";
+    static constexpr const char* ALGO_NAME         = SHA2_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SHA256_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SHA256_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SHA256_SECURITY_STRENGTH;
 
-public:
-    SHA256Impl() noexcept
+    using Context = SHA224_256Context;
+
+    static bool is_available() noexcept
     {
-        sha256_init(state_, &data_bits_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SHA256";
-    }
+    static constexpr auto init  = sha256_init;
+    static constexpr auto reset = sha256_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SHA2_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 32;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 16;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<64>::reset();
-        sha256_reset(state_, &data_bits_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SHA256Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sha256_update_blocks(state_, &data_bits_, in, block_num);
-        if (ret != 0)
+        if (sha256_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sha2 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sha256_final_block(state_, &data_bits_, digest, in, inl);
-        if (ret != 0)
+        if (sha256_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sha2 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-// =====================================================
-// SHA384Impl
-// =====================================================
-
-class SHA384Impl : public hash_lib::impl::HashImpl<128>
+struct SHA384Traits
 {
-private:
-    std::uint8_t  state_[64];
-    std::uint64_t data_bits_h_;
-    std::uint64_t data_bits_l_;
+    static constexpr const char* NAME              = "SHA384";
+    static constexpr const char* ALGO_NAME         = SHA2_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SHA384_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SHA384_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SHA384_SECURITY_STRENGTH;
 
-public:
-    SHA384Impl() noexcept
+    using Context = SHA384_512Context;
+
+    static bool is_available() noexcept
     {
-        sha384_init(state_, &data_bits_h_, &data_bits_l_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SHA384";
-    }
+    static constexpr auto init  = sha384_init;
+    static constexpr auto reset = sha384_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SHA2_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 128;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 48;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 24;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<128>::reset();
-        sha384_reset(state_, &data_bits_h_, &data_bits_l_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SHA384Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sha384_update_blocks(state_, &data_bits_h_, &data_bits_l_, in,
-                                       block_num);
-        if (ret != 0)
+        if (sha384_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sha2 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sha384_final_block(state_, &data_bits_h_, &data_bits_l_,
-                                     digest, in, inl);
-        if (ret != 0)
+        if (sha384_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sha2 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-// =====================================================
-// SHA512Impl
-// =====================================================
-
-class SHA512Impl : public hash_lib::impl::HashImpl<128>
+struct SHA512Traits
 {
-private:
-    std::uint8_t  state_[64];
-    std::uint64_t data_bits_h_;
-    std::uint64_t data_bits_l_;
+    static constexpr const char* NAME              = "SHA512";
+    static constexpr const char* ALGO_NAME         = SHA2_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SHA512_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SHA512_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SHA512_SECURITY_STRENGTH;
 
-public:
-    SHA512Impl() noexcept
+    using Context = SHA384_512Context;
+
+    static bool is_available() noexcept
     {
-        sha512_init(state_, &data_bits_h_, &data_bits_l_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SHA512";
-    }
+    static constexpr auto init  = sha512_init;
+    static constexpr auto reset = sha512_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SHA2_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 128;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 32;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<128>::reset();
-        sha512_reset(state_, &data_bits_h_, &data_bits_l_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SHA512Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sha512_update_blocks(state_, &data_bits_h_, &data_bits_l_, in,
-                                       block_num);
-        if (ret != 0)
+        if (sha512_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sha2 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sha512_final_block(state_, &data_bits_h_, &data_bits_l_,
-                                     digest, in, inl);
-        if (ret != 0)
+        if (sha512_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sha2 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-// =====================================================
-// Provider functions
-// =====================================================
+const HashProviderEntry sha224_provider = HashProviderImpl<SHA224Traits>::entry;
 
-bool provider_available()
-{
-    return true;
-}
+const HashProviderEntry sha256_provider = HashProviderImpl<SHA256Traits>::entry;
 
-hash_lib::Hash::HashPtr create_sha224()
-{
-    return std::make_unique<SHA224Impl>();
-}
+const HashProviderEntry sha384_provider = HashProviderImpl<SHA384Traits>::entry;
 
-hash_lib::Hash::HashPtr create_sha256()
-{
-    return std::make_unique<SHA256Impl>();
-}
-
-hash_lib::Hash::HashPtr create_sha384()
-{
-    return std::make_unique<SHA384Impl>();
-}
-
-hash_lib::Hash::HashPtr create_sha512()
-{
-    return std::make_unique<SHA512Impl>();
-}
+const HashProviderEntry sha512_provider = HashProviderImpl<SHA512Traits>::entry;
 
 } // namespace sha2::internal::common

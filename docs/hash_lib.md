@@ -12,101 +12,108 @@
 
 ## 2. 接口说明
 
-### 2.1 Hash 接口（gmlib/hash_lib/abc.h）
+### 2.1 Hash 接口（gmlib/hash_lib/hash.h）
 
-`Hash` 类型是所有Hash算法的基类，任何派生类都需要实现下述接口函数。
+使用算法类创建哈希上下文，例如 `sm3::SM3`；需要统一处理不同算法时，可通过 `hash_lib::Hash` 引用或指针调用。调用不支持的接口会抛出 `std::runtime_error`
 
-1 算法参数获取，包括：算法名称、算法名称的字符串长度、分组长度、摘要长度、安全强度
+| 用途 | 接口 |
+| --- | --- |
+| 算法和实现信息 | `get_name()`、`get_impl_algo()`、`get_security_strength()` |
+| 输入与输出 | `reset()`、`update(in, inl)`、`do_final(digest, in, inl)` |
+| 复制状态 | `clone()`、`copy_from(other)` |
+| 序列化状态 | `get_serialized_size()`、`serialize(out)`、`deserialize(in)` |
+| 固定摘要参数 | `get_block_size()`、`get_digest_size()` |
 
-* 获取当前对象对应的哈希算法名称
+长度和安全强度以字节为单位。`do_final()` 可以接收最后一段输入，输出后不自动重置；开始下一条消息前应调用 `reset()`
 
-```c++
-    virtual const char* fetch_name() const noexcept = 0;
-```
-
-* 获取当前对象对应的哈希算法的分组长度（以字节为单位）
-
-```c++
-    virtual std::size_t fetch_block_size() const noexcept = 0;
-```
-
-* 获取当前对象对应的哈希算法的摘要长度（以字节为单位）
+SM3、SHA1、SHA224/256/384/512 和 MD5 均可使用上述接口。这些算法的摘要长度固定，调用 `set_digest_size()` 会抛出异常
 
 ```c++
-    virtual std::size_t fetch_digest_size() const noexcept = 0;
+#include <gmlib/sm3/sm3.h>
+
+const std::uint8_t message[] = {'a', 'b', 'c'};
+std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
+sm3::SM3 hash;
+
+hash.update(message, 1);
+hash.do_final(digest, message + 1, 2);
+
+hash.reset();
+hash.do_final(digest, message, sizeof(message));
 ```
 
-* 获取当前对象对应的哈希算法的安全强度
+输出缓冲区至少需要 `get_digest_size()` 字节。`update()` 可以调用多次；如果没有剩余输入，使用 `do_final(digest)` 输出摘要
+
+### 2.2 选择 Provider
+
+`hash_lib::HashProvider` 定义算法名称 `name`、实现名称 `algo_name` 和工厂函数 `create_hash()`。各算法在独立的 `provider.h` 中提供查询函数，例如：
 
 ```c++
-    virtual std::size_t fetch_security_strength() const noexcept = 0;
+#include <gmlib/sm3/provider.h>
+#include <gmlib/sm3/sm3.h>
+
+sm3::SM3 preferred;         // 自动选择可用实现
+sm3::SM3 common("common");  // 指定实现，不可用时抛异常
+
+const auto* provider = sm3::get_sm3_provider("common");
+if (provider != nullptr && provider->create_hash != nullptr)
+{
+    std::unique_ptr<hash_lib::Hash> hash = provider->create_hash();
+    const std::uint8_t message[] = {'a', 'b', 'c'};
+    std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
+    hash->do_final(digest, message, sizeof(message));
+}
 ```
 
-2 哈希处理，包括：重置、更新输入、输出摘要
+`get_xxx_provider(nullptr)` 按优先级选择首个可用实现；指定名称查找失败时返回 `nullptr`。 `get_xxx_supported_provider_names()` 返回以 `nullptr` 结尾的可用实现名称列表， 该列表和 Provider 对象由库持有，调用方无需释放
 
-* 重置对象
+### 2.3 复制和保存计算状态
+
+使用 `clone()` 创建独立副本，或使用 `copy_from(other)` 替换已有上下文的状态。`copy_from()` 要求双方算法名称、实现名称和序列化长度一致，不匹配时抛出 `std::runtime_error`
+
+保存状态前，使用 `get_serialized_size()` 获取缓冲区大小，再调用 `serialize(out)`。恢复时调用 `deserialize(in)`。调用方必须保证缓冲区足够大，且数据来自同一构建中算法和实现均匹配的上下文；不要将保存的数据用于跨平台或跨版本交换
 
 ```c++
-    virtual void reset() = 0;
+#include <gmlib/sm3/sm3.h>
+
+#include <vector>
+
+const std::uint8_t message[] = {'a', 'b', 'c'};
+sm3::SM3 hash("common");
+hash.update(message, 1);
+
+std::unique_ptr<hash_lib::Hash> branch = hash.clone();
+sm3::SM3 copied("common");
+copied.copy_from(hash);
+
+std::vector<std::uint8_t> saved(hash.get_serialized_size());
+hash.serialize(saved.data());
+
+sm3::SM3 restored("common");
+restored.deserialize(saved.data());
+std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
+restored.do_final(digest, message + 1, 2);
 ```
 
-* 更新对象的输入数据
+### 2.4 HMac（gmlib/hash_lib/hmac.h）
+
+使用 `hash_lib::HMac<算法类型>` 创建 HMAC 对象，调用 `set_key()` 设置密钥，通过 `update()` 分段输入消息，最后调用 `do_final()` 输出认证码。
 
 ```c++
-    virtual void update(const std::uint8_t* in, std::size_t inl) = 0;
+#include <gmlib/hash_lib/hmac.h>
+#include <gmlib/sm3/sm3.h>
+
+const std::uint8_t key[] = {'k', 'e', 'y'};
+const std::uint8_t message[] = {'a', 'b', 'c'};
+std::uint8_t mac[sm3::SM3::DIGEST_SIZE];
+
+hash_lib::HMac<sm3::SM3> hmac;
+hmac.set_key(key, sizeof(key));
+hmac.update(message, 1);
+hmac.do_final(mac, message + 1, 2);
 ```
 
-* 处理对象最后的输入，并输出摘要
-
-```c++
-    virtual void do_final(std::uint8_t*       digest,
-                          const std::uint8_t* in  = nullptr,
-                          std::size_t         inl = 0) = 0;
-```
-
-### 2.2 HashImpl 接口（gmlib/hash_lib/hash.h）
-
-`HashImpl` 类型是对 `Hash` 类型的初步包装，定义了一个哈希算法所需要具备的基本接口。任何哈希算法都应该继承 `HashImpl` 类型。
-
-`HashImpl` 类型实现了 `Hash` 类型中的 `reset`、`update` 和 `do_final` 函数，但需要依赖于下方两个函数，需要通过具体的哈希算法来实例化。
-
-* 更新多分组数据
-
-```c++
-private:
-    virtual void update_blocks(const std::uint8_t* in,
-                               std::size_t         block_num) = 0;
-```
-
-* 处理最后一组数据
-
-```c++
-    virtual void final_block(std::uint8_t*       digest,
-                             const std::uint8_t* in,
-                             std::size_t         inl) = 0;
-```
-
-### 2.3 HMac（gmlib/hash_lib/hmac.h）
-
-* 设置密钥
-
-```c++
-    void set_key(const std::uint8_t* key, std::size_t key_len);
-```
-
-* 更新数据
-
-```c++
-    void update(const std::uint8_t* msg, std::size_t msg_len);
-```
-
-* 输出摘要
-
-```c++
-    void do_final(std::uint8_t*       digest,
-                  const std::uint8_t* msg     = nullptr,
-                  std::size_t         msg_len = 0);
-```
+输出缓冲区至少需要算法的 `DIGEST_SIZE` 字节。开始下一条消息前，再次调用 `set_key()`。
 
 ## 3. 权利与说明
 

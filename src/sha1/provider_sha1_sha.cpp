@@ -1,95 +1,61 @@
 #if defined(SUPPORT_SHA1_SHA)
 
+#include "provider_sha1_sha.h"
+
 #include <gmlib/cpuinfo/cpuinfo.h>
-#include <gmlib/hash_lib/impl/hash_impl.h>
 
 #include <stdexcept>
 
-#include "provider_sha1_sha.h"
 #include "sha1_sha.h"
 
 namespace sha1::internal::sha {
 
-class SHA1Impl : public hash_lib::impl::HashImpl<64>
+using namespace hash_lib::impl;
+
+struct SHA1Traits
 {
-private:
-    std::uint32_t state_[5];
-    std::uint64_t data_bits_;
+    static constexpr const char* NAME              = "SHA1";
+    static constexpr const char* ALGO_NAME         = SHA1_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SHA1_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SHA1_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SHA1_SECURITY_STRENGTH;
 
-public:
-    SHA1Impl() noexcept
+    using Context = SHA1Context;
+
+    static bool is_available() noexcept
     {
-        sha1_init(state_, &data_bits_);
+        return cpuinfo::x86_64::cpu_supports_sha() &&
+               cpuinfo::x86_64::cpu_supports_sse4_1();
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SHA1";
-    }
+    static constexpr auto init  = sha1_init;
+    static constexpr auto reset = sha1_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SHA1_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 20;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 10;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<64>::reset();
-        sha1_reset(state_, &data_bits_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SHA1Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sha1_update_blocks(state_, &data_bits_, in, block_num);
-        if (ret != 0)
+        if (sha1_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sha1 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sha1_final_block(state_, &data_bits_, digest, in, inl);
-        if (ret != 0)
+        if (sha1_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sha1 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-bool provider_available()
-{
-    return cpuinfo::x86_64::cpu_supports_sha() &&
-           cpuinfo::x86_64::cpu_supports_sse4_1();
-}
-
-hash_lib::Hash::HashPtr create_hash()
-{
-    return std::make_unique<SHA1Impl>();
-}
+const HashProviderEntry provider = HashProviderImpl<SHA1Traits>::entry;
 
 } // namespace sha1::internal::sha
 

@@ -16,7 +16,7 @@ namespace {
 
 std::size_t digest_size(hash_lib::Hash& hash)
 {
-    const std::size_t size = hash.fetch_digest_size();
+    const std::size_t size = hash.get_digest_size();
     if (size == 0)
     {
         throw std::runtime_error("SM2 hash is not set");

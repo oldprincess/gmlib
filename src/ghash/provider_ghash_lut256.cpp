@@ -19,27 +19,27 @@ public:
         std::memset(&ctx_, 0, sizeof(ctx_));
     }
 
-    const char* fetch_name() const noexcept override
+    const char* get_name() const noexcept override
     {
         return "GHash";
     }
 
-    const char* fetch_impl_algo() const noexcept override
+    const char* get_impl_algo() const noexcept override
     {
         return GHASH_ALGO_NAME;
     }
 
-    std::size_t fetch_block_size() const noexcept override
+    std::size_t get_block_size() const noexcept override
     {
         return 16;
     }
 
-    std::size_t fetch_digest_size() const noexcept override
+    std::size_t get_digest_size() const noexcept override
     {
         return 16;
     }
 
-    std::size_t fetch_security_strength() const noexcept override
+    std::size_t get_security_strength() const noexcept override
     {
         return 0;
     }

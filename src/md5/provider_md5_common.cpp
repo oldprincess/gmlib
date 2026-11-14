@@ -1,82 +1,32 @@
 #include "provider_md5_common.h"
 
-#include <gmlib/hash_lib/impl/hash_impl.h>
-
 #include "md5_common.h"
 
 namespace md5::internal::common {
 
-class MD5Impl : public hash_lib::impl::HashImpl<64>
+using namespace hash_lib::impl;
+
+struct MD5Traits
 {
-private:
-    std::uint32_t state_[4];
-    std::uint64_t data_bits_;
+    static constexpr const char* NAME              = "MD5";
+    static constexpr const char* ALGO_NAME         = MD5_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = MD5_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = MD5_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = MD5_SECURITY_STRENGTH;
 
-public:
-    MD5Impl() noexcept
+    using Context = MD5Context;
+
+    static bool is_available() noexcept
     {
-        md5_init(state_, &data_bits_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "MD5";
-    }
-
-    const char* fetch_impl_algo() const noexcept override
-    {
-        return MD5_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 16;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 8;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<64>::reset();
-        md5_reset(state_, &data_bits_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<MD5Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in,
-                       std::size_t         block_num) noexcept override
-    {
-        md5_update_blocks(state_, &data_bits_, in, block_num);
-    }
-
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) noexcept override
-    {
-        md5_final_block(state_, &data_bits_, digest, in, inl);
-    }
+    static constexpr auto init          = md5_init;
+    static constexpr auto reset         = md5_reset;
+    static constexpr auto update_blocks = md5_update_blocks;
+    static constexpr auto final_block   = md5_final_block;
 };
 
-bool provider_available()
-{
-    return true;
-}
-
-hash_lib::Hash::HashPtr create_hash()
-{
-    return std::make_unique<MD5Impl>();
-}
+const HashProviderEntry provider = HashProviderImpl<MD5Traits>::entry;
 
 } // namespace md5::internal::common

@@ -56,27 +56,27 @@ public:
     GHash& operator=(GHash&& other) noexcept = default;
 
 public:
-    const char* fetch_name() const noexcept override
+    const char* get_name() const noexcept override
     {
-        return impl_->fetch_name();
+        return impl_->get_name();
     }
 
-    const char* fetch_impl_algo() const noexcept override
+    const char* get_impl_algo() const noexcept override
     {
-        return impl_->fetch_impl_algo();
+        return impl_->get_impl_algo();
     }
 
-    std::size_t fetch_block_size() const noexcept override
+    std::size_t get_block_size() const noexcept override
     {
         return BLOCK_SIZE;
     }
 
-    std::size_t fetch_digest_size() const noexcept override
+    std::size_t get_digest_size() const noexcept override
     {
         return DIGEST_SIZE;
     }
 
-    std::size_t fetch_security_strength() const noexcept override
+    std::size_t get_security_strength() const noexcept override
     {
         return 0;
     }

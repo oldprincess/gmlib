@@ -3,13 +3,11 @@
 #ifndef SM3_INTERNAL_PROVIDER_SM3_YANG15_H
 #define SM3_INTERNAL_PROVIDER_SM3_YANG15_H
 
-#include <gmlib/hash_lib/hash.h>
+#include <gmlib/hash_lib/impl/hash_provider_impl.h>
 
 namespace sm3::internal::yang15 {
 
-bool provider_available();
-
-hash_lib::Hash::HashPtr create_hash();
+extern const hash_lib::impl::HashProviderEntry provider;
 
 } // namespace sm3::internal::yang15
 

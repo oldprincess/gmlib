@@ -2,6 +2,7 @@
 #define SM3_SM3_H
 
 #include <gmlib/hash_lib/hash.h>
+#include <gmlib/sm3/provider.h>
 
 namespace sm3 {
 
@@ -23,14 +24,19 @@ public:
     /// @brief SM3 Security Strength (in bytes)
     static constexpr std::size_t SECURITY_STRENGTH = 16;
 
-public:
-    static hash_lib::Hash::HashPtr create_hash(const char* provider = nullptr);
-
 private:
-    hash_lib::Hash::HashPtr impl_ = create_hash();
+    std::unique_ptr<hash_lib::Hash> impl_;
 
 public:
-    SM3() noexcept = default;
+    explicit SM3(const char* provider = nullptr)
+    {
+        const auto* p = get_sm3_provider(provider);
+        if (p == nullptr || p->create_hash == nullptr)
+        {
+            throw std::runtime_error("SM3: hash not available");
+        }
+        impl_ = p->create_hash();
+    }
 
     SM3(const SM3& other) : impl_(other.impl_->clone())
     {
@@ -49,29 +55,49 @@ public:
     SM3& operator=(SM3&& other) noexcept = default;
 
 public:
-    const char* fetch_name() const noexcept override
+    const char* get_name() const override
     {
-        return impl_->fetch_name();
+        return impl_->get_name();
     }
 
-    const char* fetch_impl_algo() const noexcept override
+    const char* get_impl_algo() const override
     {
-        return impl_->fetch_impl_algo();
+        return impl_->get_impl_algo();
     }
 
-    std::size_t fetch_block_size() const noexcept override
+    std::size_t get_security_strength() const override
     {
-        return BLOCK_SIZE;
+        return impl_->get_security_strength();
     }
 
-    std::size_t fetch_digest_size() const noexcept override
+    std::unique_ptr<hash_lib::Hash> clone() const override
     {
-        return DIGEST_SIZE;
+        return std::make_unique<SM3>(*this);
     }
 
-    std::size_t fetch_security_strength() const noexcept override
+    void copy_from(const hash_lib::Hash& other) override
     {
-        return SECURITY_STRENGTH;
+        impl_->copy_from(other);
+    }
+
+    std::size_t get_serialized_size() const override
+    {
+        return impl_->get_serialized_size();
+    }
+
+    void serialize(std::uint8_t* out) const override
+    {
+        impl_->serialize(out);
+    }
+
+    void deserialize(const std::uint8_t* in) override
+    {
+        impl_->deserialize(in);
+    }
+
+    void ctrl(const char* cmd, std::size_t argc, void* argv[]) override
+    {
+        impl_->ctrl(cmd, argc, argv);
     }
 
 public:
@@ -93,15 +119,16 @@ public:
     }
 
 public:
-    void ctrl(const char* cmd, std::size_t argc, void* argv[]) override
+    std::size_t get_block_size() const override
     {
-        impl_->ctrl(cmd, argc, argv);
+        return impl_->get_block_size();
     }
 
-    hash_lib::Hash::HashPtr clone() const override
+    std::size_t get_digest_size() const override
     {
-        return impl_->clone();
+        return impl_->get_digest_size();
     }
+
 };
 
 } // namespace sm3

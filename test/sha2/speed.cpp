@@ -29,7 +29,7 @@ void speed_sha224()
     double       time_s, speed_Mbps;
 
     rand_mem(msg, MSG_SIZE);
-    std::printf("speed sha224 %s ... ", ctx.fetch_impl_algo());
+    std::printf("speed sha224 %s ... ", ctx.get_impl_algo());
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
@@ -51,7 +51,7 @@ void speed_sha256()
     double       time_s, speed_Mbps;
 
     rand_mem(msg, MSG_SIZE);
-    std::printf("speed sha256 %s ... ", ctx.fetch_impl_algo());
+    std::printf("speed sha256 %s ... ", ctx.get_impl_algo());
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
@@ -73,7 +73,7 @@ void speed_sha384()
     double       time_s, speed_Mbps;
 
     rand_mem(msg, MSG_SIZE);
-    std::printf("speed sha384 %s ... ", ctx.fetch_impl_algo());
+    std::printf("speed sha384 %s ... ", ctx.get_impl_algo());
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
@@ -95,7 +95,7 @@ void speed_sha512()
     double       time_s, speed_Mbps;
 
     rand_mem(msg, MSG_SIZE);
-    std::printf("speed sha512 %s ... ", ctx.fetch_impl_algo());
+    std::printf("speed sha512 %s ... ", ctx.get_impl_algo());
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {

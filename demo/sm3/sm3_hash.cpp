@@ -1,5 +1,6 @@
 #include <gmlib/memory_utils/memdump.h>
 #include <gmlib/rng/std_rng.h>
+#include <gmlib/sm3/provider.h>
 #include <gmlib/sm3/sm3.h>
 
 #include <iostream>
@@ -21,9 +22,20 @@ int main()
     memory_utils::memdump(msg, MSG_SIZE);
 
     log("compute digest");
-    sm3::SM3 hash;
-    hash.update(msg, MSG_SIZE);
-    hash.do_final(out);
+    auto provider = sm3::get_sm3_provider(nullptr);
+    if (provider == nullptr)
+    {
+        log("sm3 provider not available");
+        return -1;
+    }
+    if (provider->create_hash == nullptr)
+    {
+        log("sm3 provider not support hash");
+        return -1;
+    }
+    auto hash = provider->create_hash();
+    hash->update(msg, MSG_SIZE);
+    hash->do_final(out);
     memory_utils::memdump(out, sizeof(out));
 
     log("sm3 hash demo end");

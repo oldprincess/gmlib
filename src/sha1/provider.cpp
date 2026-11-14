@@ -1,33 +1,45 @@
-#include <gmlib/cpuinfo/cpuinfo.h>
-#include <gmlib/sha1/sha1.h>
+#include <gmlib/sha1/provider.h>
 
-#include <cstring>
-#include <stdexcept>
+#include <array>
 
-#include "provider_sha1_common.h"
+#if defined(SUPPORT_SHA1_SHA)
 #include "provider_sha1_sha.h"
+#endif
+#include "provider_sha1_common.h"
 
 namespace sha1 {
 
-hash_lib::Hash::HashPtr SHA1::create_hash(const char* provider)
-{
+using namespace hash_lib::impl;
+
+static const HashProviderEntry* const sha1_providers[] = {
 #if defined(SUPPORT_SHA1_SHA)
-    if (internal::sha::provider_available())
-    {
-        if (provider == nullptr || std::strcmp(provider, "sha") == 0)
-        {
-            return internal::sha::create_hash();
-        }
-    }
+    &internal::sha::provider,
 #endif
-    if (internal::common::provider_available())
+    &internal::common::provider,
+};
+
+const SHA1Provider* get_sha1_provider(const char* algo_name) noexcept
+{
+    if (algo_name == nullptr)
     {
-        if (provider == nullptr || std::strcmp(provider, "common") == 0)
-        {
-            return internal::common::create_hash();
-        }
+        static const auto* default_provider = get_provider(    //
+            nullptr, sha1_providers, std::size(sha1_providers) //
+        );                                                     //
+        return default_provider;
     }
-    throw std::runtime_error("No provider available");
+    return get_provider(algo_name, sha1_providers, std::size(sha1_providers));
+}
+
+const char* const* get_sha1_supported_provider_names() noexcept
+{
+    static const auto names = []() {
+        std::array<const char*, std::size(sha1_providers) + 1> result{};
+        get_supported_provider_names(                                //
+            result.data(), sha1_providers, std::size(sha1_providers) //
+        );                                                           //
+        return result;
+    }();
+    return names.data();
 }
 
 } // namespace sha1

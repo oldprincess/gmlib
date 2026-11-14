@@ -29,7 +29,7 @@ void speed_sm3()
     double       time_s, speed_Mbps;
 
     rand_mem(msg, MSG_SIZE);
-    std::printf("speed sm3 %s ... ", ctx.fetch_impl_algo());
+    std::printf("speed sm3 %s ... ", ctx.get_impl_algo());
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {

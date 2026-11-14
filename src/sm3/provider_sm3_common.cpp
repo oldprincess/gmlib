@@ -1,90 +1,55 @@
-#include <gmlib/hash_lib/impl/hash_impl.h>
+#include "provider_sm3_common.h"
 
 #include <stdexcept>
 
-#include "provider_sm3_common.h"
 #include "sm3_common.h"
 
 namespace sm3::internal::common {
 
-class SM3Impl : public hash_lib::impl::HashImpl<64>
+using namespace hash_lib::impl;
+
+struct SM3Traits
 {
-private:
-    std::uint32_t state_[8];
-    std::uint64_t data_bits_;
+    static constexpr const char* NAME              = "SM3";
+    static constexpr const char* ALGO_NAME         = SM3_ALGO_NAME;
+    static constexpr std::size_t BLOCK_SIZE        = SM3_BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE       = SM3_DIGEST_SIZE;
+    static constexpr std::size_t SECURITY_STRENGTH = SM3_SECURITY_STRENGTH;
 
-public:
-    SM3Impl() noexcept
+    using Context = SM3Context;
+
+    static bool is_available() noexcept
     {
-        sm3_init(state_, &data_bits_);
+        return true;
     }
 
-    const char* fetch_name() const noexcept override
-    {
-        return "SM3";
-    }
+    static constexpr auto init  = sm3_init;
+    static constexpr auto reset = sm3_reset;
 
-    const char* fetch_impl_algo() const noexcept override
+    static void update_blocks(Context*            ctx,
+                              const std::uint8_t* in,
+                              std::size_t         block_num)
     {
-        return SM3_ALGO_NAME;
-    }
-
-    std::size_t fetch_block_size() const noexcept override
-    {
-        return 64;
-    }
-
-    std::size_t fetch_digest_size() const noexcept override
-    {
-        return 32;
-    }
-
-    std::size_t fetch_security_strength() const noexcept override
-    {
-        return 16;
-    }
-
-    void reset() noexcept override
-    {
-        this->HashImpl<64>::reset();
-        sm3_reset(state_, &data_bits_);
-    }
-
-    hash_lib::Hash::HashPtr clone() const override
-    {
-        return std::make_unique<SM3Impl>(*this);
-    }
-
-protected:
-    void update_blocks(const std::uint8_t* in, std::size_t block_num) override
-    {
-        int ret = sm3_update_blocks(state_, &data_bits_, in, block_num);
-        if (ret != 0)
+        if (sm3_update_blocks(ctx, in, block_num) != 0)
         {
-            throw std::runtime_error("sm3 update blocks error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 
-    void final_block(std::uint8_t*       digest,
-                     const std::uint8_t* in,
-                     std::size_t         inl) override
+    static void final_block(Context*            ctx,
+                            std::uint8_t*       digest,
+                            const std::uint8_t* in,
+                            std::size_t         inl)
     {
-        int ret = sm3_final_block(state_, &data_bits_, digest, in, inl);
-        if (ret != 0)
+        if (sm3_final_block(ctx, digest, in, inl) != 0)
         {
-            throw std::runtime_error("sm3 final block error");
+            throw std::length_error(
+                "Hash input length exceeds the algorithm limit");
         }
     }
 };
 
-bool provider_available()
-{
-    return true;
-}
-
-hash_lib::Hash::HashPtr create_hash()
-{
-    return std::make_unique<SM3Impl>();
-}
+const HashProviderEntry provider = HashProviderImpl<SM3Traits>::entry;
 
 } // namespace sm3::internal::common
