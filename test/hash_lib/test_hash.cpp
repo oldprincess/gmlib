@@ -115,14 +115,14 @@ void test_hash()
     sm3.do_final(out, data, 1124);
     if (std::memcmp(out, digest, 32) != 0)
     {
-        std::runtime_error("err in hash do_final");
+        throw std::runtime_error("err in hash do_final");
     }
     sm3.init();
     sm3.update(data, 1024);
     sm3.do_final(out, data + 1024, 100);
     if (std::memcmp(out, digest, 32) != 0)
     {
-        std::runtime_error("err in hash do_final");
+        throw std::runtime_error("err in hash do_final");
     }
     sm3.init();
     sm3.update(data, 1024);
@@ -130,6 +130,6 @@ void test_hash()
     sm3.do_final(out, nullptr, 0);
     if (std::memcmp(out, digest, 32) != 0)
     {
-        std::runtime_error("err in hash do_final");
+        throw std::runtime_error("err in hash do_final");
     }
 }

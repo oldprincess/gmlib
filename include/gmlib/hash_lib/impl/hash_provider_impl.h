@@ -2,6 +2,7 @@
 #define HASH_LIB_IMPL_HASH_PROVIDER_IMPL_H
 
 #include <gmlib/hash_lib/impl/hash_impl.h>
+#include <gmlib/hash_lib/impl/hmac_impl.h>
 #include <gmlib/hash_lib/provider.h>
 
 #include <cstring>
@@ -25,6 +26,9 @@ struct HashProviderImpl
             Traits::ALGO_NAME,
             []() -> std::unique_ptr<Hash> {
                 return std::make_unique<HashImpl<Traits>>();
+            },
+            []() -> std::unique_ptr<Mac> {
+                return std::make_unique<HMacImpl<HashImpl<Traits>>>();
             },
         },
     };

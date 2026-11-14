@@ -22,6 +22,9 @@ private:
     std::size_t  buf_size_;
 
 public:
+    static constexpr std::size_t BLOCK_SIZE  = Traits::BLOCK_SIZE;
+    static constexpr std::size_t DIGEST_SIZE = Traits::DIGEST_SIZE;
+
     static constexpr std::size_t SERIALIZED_SIZE =
         sizeof(typename Traits::Context) + // ctx_
         sizeof(std::size_t) +              // buf_size_

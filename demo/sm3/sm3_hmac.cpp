@@ -1,6 +1,7 @@
 #include <gmlib/hash_lib/hmac.h>
 #include <gmlib/memory_utils/memdump.h>
 #include <gmlib/rng/std_rng.h>
+#include <gmlib/sm3/provider.h>
 #include <gmlib/sm3/sm3.h>
 
 #include <iostream>
@@ -27,10 +28,16 @@ int main()
     memory_utils::memdump(key, sizeof(key));
 
     log("compute hmac");
-    hash_lib::HMac<sm3::SM3> hmac;
-    hmac.set_key(key, sizeof(key));
-    hmac.update(msg, MSG_SIZE);
-    hmac.do_final(out);
+    auto provider = sm3::get_sm3_provider(nullptr);
+    if (provider == nullptr || provider->create_hmac == nullptr)
+    {
+        log("SM3: hmac not available");
+        return -1;
+    }
+    auto hmac = provider->create_hmac();
+    hmac->init(key, sizeof(key));
+    hmac->update(msg, MSG_SIZE);
+    hmac->do_final(out);
     memory_utils::memdump(out, sizeof(out));
 
     log("sm3 hmac demo end");

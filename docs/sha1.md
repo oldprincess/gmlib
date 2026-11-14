@@ -10,7 +10,7 @@
 
 ### 2.1 使用SHA1对消息进行摘要
 
-略。
+推荐通过 `<gmlib/sha1/provider.h>` 中的 `sha1::get_sha1_provider()` 获取 Provider，调用 `create_hash()` 创建 Hash 对象，或调用 `create_hmac()` 创建 HMAC 对象。省略实现名称时自动选择可用实现，也可以传入 `"common"` 指定实现。调用前应检查 Provider 和对应工厂函数指针是否为空；完整示例见 [Hash 与 HMAC 使用说明](hash_lib.md)。
 
 ## 3. 权利与说明
 

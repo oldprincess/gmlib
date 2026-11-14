@@ -14,6 +14,10 @@ int main(int argc, char* argv[])
         test_sha256();
         test_sha384();
         test_sha512();
+        test_hmac_sha224();
+        test_hmac_sha256();
+        test_hmac_sha384();
+        test_hmac_sha512();
     }
     catch (std::exception& e)
     {

@@ -1,0 +1,1 @@
+Huang J, Liu Z, Hu Z, et al. Parallel implementation of SM2 elliptic curve cryptography on Intel processors with AVX2[C]//Australasian Conference on Information Security and Privacy. Cham: Springer International Publishing, 2020: 204-224.

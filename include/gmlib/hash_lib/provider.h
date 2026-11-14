@@ -2,6 +2,7 @@
 #define HASH_LIB_PROVIDER_H
 
 #include <gmlib/hash_lib/hash.h>
+#include <gmlib/hash_lib/mac.h>
 
 #include <memory>
 
@@ -21,6 +22,13 @@ struct HashProvider
      * @note Check this function pointer for nullptr before calling it.
      */
     std::unique_ptr<Hash> (*create_hash)() = nullptr;
+
+    /**
+     * @brief Create an HMAC context using this hash implementation.
+     * @note Configure a key before computing a MAC. Check this function
+     *       pointer for nullptr before calling it.
+     */
+    std::unique_ptr<Mac> (*create_hmac)() = nullptr;
 };
 
 } // namespace hash_lib

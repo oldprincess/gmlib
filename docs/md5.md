@@ -11,21 +11,29 @@
 ### 2.1 使用MD5对消息进行摘要
 
 ```c++
-#include <gmlib/md5/md5.h>
+#include <gmlib/md5/provider.h>
 
 #include <cstdio>
 #include <cstring>
+#include <vector>
 
 int main()
 {
-    const char*  msg = "hello world";
-    std::uint8_t digest[md5::MD5::DIGEST_SIZE];
-    md5::MD5     md5_ctx;
+    const auto* provider = md5::get_md5_provider();
+    if (provider == nullptr || provider->create_hash == nullptr)
+    {
+        return 1;
+    }
+    auto md5_ctx = provider->create_hash();
+    const char* msg = "hello world";
+    std::vector<std::uint8_t> digest(md5_ctx->get_digest_size());
 
-    md5_ctx.do_final(digest, (const std::uint8_t*)msg, std::strlen(msg));
+    md5_ctx->do_final(digest.data(),
+                      reinterpret_cast<const std::uint8_t*>(msg),
+                      std::strlen(msg));
 
     // 5eb63bbbe01eeed093cb22bb8f5acdc3
-    for (std::size_t i = 0; i < sizeof(digest); i++)
+    for (std::size_t i = 0; i < digest.size(); i++)
     {
         std::printf("%02x", digest[i]);
     }

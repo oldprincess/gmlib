@@ -11,6 +11,7 @@ int main(int argc, char* argv[])
     try
     {
         test_sha1();
+        test_hmac_sha1();
     }
     catch (std::exception& e)
     {

@@ -14,7 +14,7 @@
 
 ### 2.1 Hash 接口（gmlib/hash_lib/hash.h）
 
-使用算法类创建哈希上下文，例如 `sm3::SM3`；需要统一处理不同算法时，可通过 `hash_lib::Hash` 引用或指针调用。调用不支持的接口会抛出 `std::runtime_error`
+推荐先选择算法的 Provider，再通过 `create_hash()` 创建 `hash_lib::Hash` 对象，或通过 `create_hmac()` 创建 `hash_lib::Mac` 对象。以下示例均使用 Provider 入口。调用不支持的接口会抛出 `std::runtime_error`
 
 | 用途 | 接口 |
 | --- | --- |
@@ -29,39 +29,42 @@
 SM3、SHA1、SHA224/256/384/512 和 MD5 均可使用上述接口。这些算法的摘要长度固定，调用 `set_digest_size()` 会抛出异常
 
 ```c++
-#include <gmlib/sm3/sm3.h>
+#include <gmlib/sm3/provider.h>
 
+#include <stdexcept>
+#include <vector>
+
+const auto* provider = sm3::get_sm3_provider();
+if (provider == nullptr || provider->create_hash == nullptr)
+{
+    throw std::runtime_error("SM3 provider is unavailable");
+}
+auto hash = provider->create_hash();
 const std::uint8_t message[] = {'a', 'b', 'c'};
-std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
-sm3::SM3 hash;
+std::vector<std::uint8_t> digest(hash->get_digest_size());
 
-hash.update(message, 1);
-hash.do_final(digest, message + 1, 2);
+hash->update(message, 1);
+hash->do_final(digest.data(), message + 1, 2);
 
-hash.init();
-hash.do_final(digest, message, sizeof(message));
+hash->init();
+hash->do_final(digest.data(), message, sizeof(message));
 ```
 
 输出缓冲区至少需要 `get_digest_size()` 字节。`update()` 可以调用多次；如果没有剩余输入，使用 `do_final(digest)` 输出摘要
 
 ### 2.2 选择 Provider
 
-`hash_lib::HashProvider` 定义算法名称 `name`、实现名称 `algo_name` 和工厂函数 `create_hash()`。各算法在独立的 `provider.h` 中提供查询函数，例如：
+`hash_lib::HashProvider` 定义算法名称 `name`、实现名称 `algo_name` 和工厂函数 `create_hash()`、`create_hmac()`。各算法在独立的 `provider.h` 中提供查询函数，例如：
 
 ```c++
 #include <gmlib/sm3/provider.h>
-#include <gmlib/sm3/sm3.h>
 
-sm3::SM3 preferred;         // 自动选择可用实现
-sm3::SM3 common("common");  // 指定实现，不可用时抛异常
+const auto* preferred = sm3::get_sm3_provider();        // 自动选择可用实现
+const auto* common = sm3::get_sm3_provider("common");   // 指定实现
 
-const auto* provider = sm3::get_sm3_provider("common");
-if (provider != nullptr && provider->create_hash != nullptr)
+if (common != nullptr && common->create_hash != nullptr)
 {
-    std::unique_ptr<hash_lib::Hash> hash = provider->create_hash();
-    const std::uint8_t message[] = {'a', 'b', 'c'};
-    std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
-    hash->do_final(digest, message, sizeof(message));
+    std::unique_ptr<hash_lib::Hash> hash = common->create_hash();
 }
 ```
 
@@ -74,46 +77,66 @@ if (provider != nullptr && provider->create_hash != nullptr)
 保存状态前，使用 `get_serialized_size()` 获取缓冲区大小，再调用 `serialize(out)`。恢复时调用 `deserialize(in)`。调用方必须保证缓冲区足够大，且数据来自同一构建中算法和实现均匹配的上下文；不要将保存的数据用于跨平台或跨版本交换
 
 ```c++
-#include <gmlib/sm3/sm3.h>
+#include <gmlib/sm3/provider.h>
 
+#include <stdexcept>
 #include <vector>
 
+const auto* provider = sm3::get_sm3_provider("common");
+if (provider == nullptr || provider->create_hash == nullptr)
+{
+    throw std::runtime_error("SM3 provider is unavailable");
+}
+auto hash = provider->create_hash();
 const std::uint8_t message[] = {'a', 'b', 'c'};
-sm3::SM3 hash("common");
-hash.update(message, 1);
+hash->update(message, 1);
 
-std::unique_ptr<hash_lib::Hash> branch = hash.clone();
-sm3::SM3 copied("common");
-copied.copy_from(hash);
+std::unique_ptr<hash_lib::Hash> branch = hash->clone();
+auto copied = provider->create_hash();
+copied->copy_from(*hash);
 
-std::vector<std::uint8_t> saved(hash.get_serialized_size());
-hash.serialize(saved.data());
+std::vector<std::uint8_t> saved(hash->get_serialized_size());
+hash->serialize(saved.data());
 
-sm3::SM3 restored("common");
-restored.deserialize(saved.data());
-std::uint8_t digest[sm3::SM3::DIGEST_SIZE];
-restored.do_final(digest, message + 1, 2);
+auto restored = provider->create_hash();
+restored->deserialize(saved.data());
+std::vector<std::uint8_t> digest(restored->get_digest_size());
+restored->do_final(digest.data(), message + 1, 2);
 ```
 
-### 2.4 HMac（gmlib/hash_lib/hmac.h）
+### 2.4 通过 Provider 使用 HMAC
 
-使用 `hash_lib::HMac<算法类型>` 创建 HMAC 对象，调用 `set_key()` 设置密钥，通过 `update()` 分段输入消息，最后调用 `do_final()` 输出认证码。
+推荐通过所选 Hash Provider 的 `create_hmac()` 创建 `hash_lib::Mac` 对象。MD5、SHA1、SHA224/256/384/512 和 SM3 的可用 Provider 均支持此入口。调用 `init(key, key_len)` 设置密钥并开始计算，通过 `update()` 分段输入消息，最后调用 `do_final()` 输出认证码
 
 ```c++
-#include <gmlib/hash_lib/hmac.h>
-#include <gmlib/sm3/sm3.h>
+#include <gmlib/sm3/provider.h>
 
+#include <stdexcept>
+#include <vector>
+
+const auto* provider = sm3::get_sm3_provider();
+if (provider == nullptr || provider->create_hmac == nullptr)
+{
+    throw std::runtime_error("SM3 HMAC provider is unavailable");
+}
+std::unique_ptr<hash_lib::Mac> hmac = provider->create_hmac();
 const std::uint8_t key[] = {'k', 'e', 'y'};
 const std::uint8_t message[] = {'a', 'b', 'c'};
-std::uint8_t mac[sm3::SM3::DIGEST_SIZE];
+std::vector<std::uint8_t> mac(hmac->get_mac_size());
 
-hash_lib::HMac<sm3::SM3> hmac;
-hmac.set_key(key, sizeof(key));
-hmac.update(message, 1);
-hmac.do_final(mac, message + 1, 2);
+hmac->init(key, sizeof(key));
+hmac->update(message, 1);
+hmac->do_final(mac.data(), message + 1, 2);
+
+hmac->init(nullptr, 0);
+hmac->do_final(mac.data(), message, sizeof(message));
 ```
 
-输出缓冲区至少需要算法的 `DIGEST_SIZE` 字节。开始下一条消息前，再次调用 `set_key()`。
+输出缓冲区至少需要 `get_mac_size()` 字节。开始下一条消息前，调用 `init(nullptr, 0)` 复用已配置的密钥，或通过 `init(key, key_len)` 设置新密钥。调用方必须保证复用前已配置密钥
+
+### 2.5 具体类型的可选入口
+
+需要具体类型或模板参数时，仍可使用 `sm3::SM3` 等算法类，以及 `<gmlib/hash_lib/hmac.h>` 中的 `hash_lib::HMac<算法类型>`。一般调用推荐使用前面的 Provider 入口
 
 ## 3. 权利与说明
 

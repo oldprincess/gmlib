@@ -11,6 +11,7 @@ int main(int argc, char* argv[])
     try
     {
         test_md5();
+        test_hmac_md5();
     }
     catch (std::exception& e)
     {
