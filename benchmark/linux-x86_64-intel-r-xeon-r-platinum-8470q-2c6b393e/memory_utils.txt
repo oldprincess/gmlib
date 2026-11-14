@@ -1,0 +1,7 @@
+test memory_utils ok!
+speed memxor_n 64 bytes, loop=16777216 ... 62534351145.038170 Mbps, checksum=8619
+speed memxor_n 256 bytes, loop=4194304 ... 49648484848.484848 Mbps, checksum=36659
+speed memxor_n 1024 bytes, loop=1048576 ... 12941548183.254345 Mbps, checksum=130357
+speed memxor_n 4096 bytes, loop=262144 ... 5553898305.084745 Mbps, checksum=519301
+speed memxor_n 65536 bytes, loop=16384 ... 362847145.324888 Mbps, checksum=8357863
+speed memxor_n 1048576 bytes, loop=1024 ... 23470022.146395 Mbps, checksum=133652484

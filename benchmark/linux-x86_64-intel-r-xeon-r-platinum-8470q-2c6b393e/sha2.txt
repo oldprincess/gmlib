@@ -1,0 +1,5 @@
+test sha2 finish!
+speed sha224 sha ... 10754.723475 Mbps
+speed sha256 sha ... 10752.503183 Mbps
+speed sha384 common ... 2808.307197 Mbps
+speed sha512 common ... 2792.672029 Mbps

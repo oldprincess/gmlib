@@ -1,0 +1,8 @@
+test number finish!
+speed bn256 mul bn256 ... 1.002336e+07 opt/s
+speed bn512 div bn256...3.782908e+06 opt/s
+speed uint256 x64 mul ... 1.053175e+08 opt/s
+speed uint256 x64 sqr ... 1.018226e+08 opt/s
+speed mont256 x64 mul ... 3.247312e+07 opt/s
+speed mont256 x64 sqr ... 3.328651e+07 opt/s
+speed mont256 x64 inv ... 2.444988e+08 opt/s

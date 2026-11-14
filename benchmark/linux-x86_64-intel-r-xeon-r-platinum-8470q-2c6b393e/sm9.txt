@@ -1,0 +1,5 @@
+test sm9 finish!
+speed sm9-sm3 encrypt (64 bytes)... 548.572 opt/s
+speed sm9-sm3 decrypt (64 bytes)... 475.053 opt/s
+speed sm9-sm3 sign (64 bytes)... 596.479 opt/s
+speed sm9-sm3 verify (64 bytes)... 236.945 opt/s

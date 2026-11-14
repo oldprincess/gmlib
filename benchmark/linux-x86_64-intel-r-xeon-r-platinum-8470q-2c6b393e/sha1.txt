@@ -1,0 +1,2 @@
+test sha1 finish!
+speed sha1 sha ... 8113.300621 Mbps

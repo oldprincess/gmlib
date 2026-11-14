@@ -1,0 +1,5 @@
+test sm2 finish!
+speed sm2-sm3 sign (64 bytes)... 21872.6 opt/s
+speed sm2-sm3 verify ... 7128.31 opt/s
+speed sm2-sm3 encrypt (64 bytes)... 5149.98 opt/s
+speed sm2-sm3 decrypt (64 bytes)... 7970.19 opt/s

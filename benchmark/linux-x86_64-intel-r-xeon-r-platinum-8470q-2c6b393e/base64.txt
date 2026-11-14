@@ -4,11 +4,11 @@
 test base64 ok
 speed base64 ... 
   speed base64 [avx2] ... 
-    [encode] 87024.627970 Mbps
-    [decode] 36954.573590 Mbps
+    [encode] 96100.713548 Mbps
+    [decode] 46524.882089 Mbps
   speed base64 [chromium] ... 
-    [encode] 11995.010076 Mbps
-    [decode] 19117.534603 Mbps
+    [encode] 14206.840949 Mbps
+    [decode] 23700.262777 Mbps
   speed base64 [common] ... 
-    [encode] 10704.403256 Mbps
-    [decode] 12050.878810 Mbps
+    [encode] 12608.730600 Mbps
+    [decode] 13927.794830 Mbps
