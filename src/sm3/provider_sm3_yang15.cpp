@@ -25,8 +25,7 @@ struct SM3Traits
         return true;
     }
 
-    static constexpr auto init  = sm3_init;
-    static constexpr auto reset = sm3_reset;
+    static constexpr auto init = sm3_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,

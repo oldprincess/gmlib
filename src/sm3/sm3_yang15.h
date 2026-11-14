@@ -27,12 +27,6 @@ struct SM3Context
 void sm3_init(SM3Context* ctx) noexcept;
 
 /**
- * @brief Reset a SM3 context for a new message.
- * @param[out] ctx Context to reinitialize.
- */
-void sm3_reset(SM3Context* ctx) noexcept;
-
-/**
  * @brief Process complete SM3 input blocks.
  * @param[in,out] ctx       Chaining state and processed message bit count.
  * @param[in]     in        Input containing block_num complete blocks.

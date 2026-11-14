@@ -25,7 +25,6 @@ struct GHashTraits
     {
     }
 
-    static constexpr auto reset         = ghash_reset;
     static constexpr auto update_blocks = ghash_update_blocks;
 
     static void final_block(Context*            ctx,
@@ -43,10 +42,15 @@ struct GHashTraits
 class GHashImpl : public HashImpl<GHashTraits>
 {
 public:
-    void set_key(const std::uint8_t H[16]) noexcept
+    void init() override
+    {
+        HashImpl<GHashTraits>::init();
+        ghash_reset(&this->ctx_);
+    }
+
+    void init(const std::uint8_t H[16]) noexcept
     {
         ghash_init(&this->ctx_, H);
-        this->reset();
     }
 
     std::unique_ptr<hash_lib::Hash> clone() const override
@@ -56,19 +60,19 @@ public:
 
     void ctrl(const char* cmd, std::size_t argc, void* argv[]) override
     {
-        if (cmd != nullptr && std::strcmp(cmd, "set_key") == 0)
+        if (cmd != nullptr && std::strcmp(cmd, "init") == 0)
         {
             if (argc != 1 || argv == nullptr || argv[0] == nullptr)
             {
                 throw std::invalid_argument(
-                    "GHashImpl ctrl set_key requires 1 argument");
+                    "GHashImpl ctrl init requires 1 argument");
             }
             const auto* key = *static_cast<const std::uint8_t**>(argv[0]);
             if (key == nullptr)
             {
-                throw std::invalid_argument("GHashImpl set_key requires a key");
+                throw std::invalid_argument("GHashImpl init requires a key");
             }
-            this->set_key(key);
+            this->init(key);
             return;
         }
         throw std::runtime_error("GHashImpl does not support ctrl");

@@ -23,8 +23,7 @@ struct SHA224Traits
         return true;
     }
 
-    static constexpr auto init  = sha224_init;
-    static constexpr auto reset = sha224_reset;
+    static constexpr auto init = sha224_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,
@@ -65,8 +64,7 @@ struct SHA256Traits
         return true;
     }
 
-    static constexpr auto init  = sha256_init;
-    static constexpr auto reset = sha256_reset;
+    static constexpr auto init = sha256_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,
@@ -107,8 +105,7 @@ struct SHA384Traits
         return true;
     }
 
-    static constexpr auto init  = sha384_init;
-    static constexpr auto reset = sha384_reset;
+    static constexpr auto init = sha384_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,
@@ -149,8 +146,7 @@ struct SHA512Traits
         return true;
     }
 
-    static constexpr auto init  = sha512_init;
-    static constexpr auto reset = sha512_reset;
+    static constexpr auto init = sha512_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,

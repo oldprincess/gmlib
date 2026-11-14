@@ -33,7 +33,7 @@ void speed_sm3()
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
-        ctx.reset();
+        ctx.init();
         ctx.do_final(digest, msg, MSG_SIZE);
     }
     et         = std::clock();

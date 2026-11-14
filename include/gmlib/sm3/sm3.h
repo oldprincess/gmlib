@@ -101,9 +101,9 @@ public:
     }
 
 public:
-    void reset() override
+    void init() override
     {
-        impl_->reset();
+        impl_->init();
     }
 
     void update(const std::uint8_t* in, std::size_t inl) override
@@ -128,7 +128,6 @@ public:
     {
         return impl_->get_digest_size();
     }
-
 };
 
 } // namespace sm3

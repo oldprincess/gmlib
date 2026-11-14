@@ -33,12 +33,6 @@ struct SHA224_256Context
 void sha224_init(SHA224_256Context* ctx) noexcept;
 
 /**
- * @brief Reset a SHA224 context for a new message.
- * @param[out] ctx Context to reinitialize.
- */
-void sha224_reset(SHA224_256Context* ctx) noexcept;
-
-/**
  * @brief Process complete SHA224 input blocks.
  * @param[in,out] ctx       Chaining state and processed message bit count.
  * @param[in]     in        Input containing block_num complete blocks.
@@ -68,12 +62,6 @@ int sha224_final_block(SHA224_256Context*  ctx,
  * @param[out] ctx Context receiving the initial state and zero bit count.
  */
 void sha256_init(SHA224_256Context* ctx) noexcept;
-
-/**
- * @brief Reset a SHA256 context for a new message.
- * @param[out] ctx Context to reinitialize.
- */
-void sha256_reset(SHA224_256Context* ctx) noexcept;
 
 /**
  * @brief Process complete SHA256 input blocks.

@@ -6,7 +6,7 @@ import random
 code_template = """\
     static std::uint8_t msg{i}[{msg_size}]    = {msg_val};
     static std::uint8_t digest{i}[32] = {digest_val};
-    ctx.reset();
+    ctx.init();
     ctx.do_final(digest, msg{i}, sizeof(msg{i}));
     if (std::memcmp(digest{i}, digest, SM3::DIGEST_SIZE) != 0)
     {{

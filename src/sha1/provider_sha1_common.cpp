@@ -23,8 +23,7 @@ struct SHA1Traits
         return true;
     }
 
-    static constexpr auto init  = sha1_init;
-    static constexpr auto reset = sha1_reset;
+    static constexpr auto init = sha1_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,

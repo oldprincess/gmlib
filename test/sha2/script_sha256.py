@@ -7,7 +7,7 @@ random.seed(256)
 code_template = """\
     std::uint8_t msg{i}[{msg_size}]    = {msg_val};
     std::uint8_t digest{i}[SHA256::DIGEST_SIZE] = {digest_val};
-    ctx.reset();
+    ctx.init();
     ctx.do_final(digest, msg{i}, sizeof(msg{i}));
     if (std::memcmp(digest{i}, digest, SHA256::DIGEST_SIZE) != 0)
     {{

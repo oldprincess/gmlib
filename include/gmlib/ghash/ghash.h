@@ -32,14 +32,21 @@ public:
     {
         const std::uint8_t* h      = H;
         void*               args[] = {&h};
-        impl_->ctrl("set_key", 1, args);
+        impl_->ctrl("init", 1, args);
     }
 
-    void set_key(const std::uint8_t H[16])
+    /**
+     * @brief Initialize a new computation with the supplied GHASH subkey.
+     *
+     * @param[in] H Non-null buffer containing the 16-byte hash subkey.
+     *
+     * @throws std::runtime_error If initialization is not supported or fails.
+     */
+    void init(const std::uint8_t H[16])
     {
         const std::uint8_t* h      = H;
         void*               args[] = {&h};
-        impl_->ctrl("set_key", 1, args);
+        impl_->ctrl("init", 1, args);
     }
 
 public:
@@ -82,9 +89,12 @@ public:
     }
 
 public:
-    void reset() override
+    /**
+     * @brief Begin a new computation while retaining the GHASH subkey.
+     */
+    void init() override
     {
-        impl_->reset();
+        impl_->init();
     }
 
     void update(const std::uint8_t* in, std::size_t inl) override

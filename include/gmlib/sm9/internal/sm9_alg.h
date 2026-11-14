@@ -69,7 +69,7 @@ public:
         ct_       = 0x00000001;
         buf_pos_  = sizeof(buf_);
         all_zero_ = true;
-        hash_.reset();
+        hash_.init();
     }
 
     void update_z(const std::uint8_t* z, std::size_t z_len)

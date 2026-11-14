@@ -28,13 +28,13 @@ public:
 public:
     void set_key(const std::uint8_t* key, std::size_t key_len)
     {
-        h_.reset();
+        h_.init();
         std::memset(K_, 0, Hash::BLOCK_SIZE);
         if (key_len > Hash::BLOCK_SIZE)
         {
             std::uint8_t digest[Hash::DIGEST_SIZE];
             h_.do_final(digest, key, key_len);
-            h_.reset();
+            h_.init();
             std::size_t cpy_size = (Hash::BLOCK_SIZE < Hash::DIGEST_SIZE)
                                        ? Hash::BLOCK_SIZE
                                        : Hash::DIGEST_SIZE;
@@ -68,7 +68,7 @@ public:
         std::uint8_t o_pad[Hash::BLOCK_SIZE];
 
         h_.do_final(i_digest, nullptr, 0);
-        h_.reset();
+        h_.init();
         for (std::size_t i = 0; i < Hash::BLOCK_SIZE; i++)
         {
             o_pad[i] = K_[i] ^ 0x5c;

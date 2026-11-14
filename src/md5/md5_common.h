@@ -25,12 +25,6 @@ struct MD5Context
 void md5_init(MD5Context* ctx) noexcept;
 
 /**
- * @brief Reset a MD5 context for a new message.
- * @param[out] ctx Context to reinitialize.
- */
-void md5_reset(MD5Context* ctx) noexcept;
-
-/**
  * @brief Process complete MD5 input blocks.
  * @param[in,out] ctx       Chaining state and processed message bit count.
  * @param[in]     in        Input containing block_num complete blocks.

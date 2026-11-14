@@ -78,14 +78,14 @@ void test_ghash()
 
     std::printf("test ghash %s ...\n", hash.get_impl_algo());
 
-    hash.set_key(H0);
+    hash.init(H0);
     hash.do_final(out, msg0, sizeof(msg0));
     if (std::memcmp(digest0, out, GHash::DIGEST_SIZE) != 0)
     {
         throw std::runtime_error("err in ghash common");
     }
 
-    hash.set_key(H1);
+    hash.init(H1);
     hash.do_final(out, msg1, sizeof(msg1));
     if (std::memcmp(digest1, out, GHash::DIGEST_SIZE) != 0)
     {

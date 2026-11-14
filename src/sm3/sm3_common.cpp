@@ -82,11 +82,6 @@ void sm3_init(SM3Context* ctx) noexcept
     ctx->data_bits = 0;
 }
 
-void sm3_reset(SM3Context* ctx) noexcept
-{
-    sm3_init(ctx);
-}
-
 static void sm3_compress_block(std::uint32_t      state[8],
                                const std::uint8_t data[64]) noexcept
 {

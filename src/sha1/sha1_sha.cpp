@@ -252,11 +252,6 @@ void sha1_init(SHA1Context *ctx) noexcept
     ctx->data_bits = 0;
 }
 
-void sha1_reset(SHA1Context *ctx) noexcept
-{
-    sha1_init(ctx);
-}
-
 int sha1_update_blocks(SHA1Context        *ctx,
                        const std::uint8_t *in,
                        std::size_t         block_num) noexcept

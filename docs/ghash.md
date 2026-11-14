@@ -13,7 +13,19 @@ GHash用于GCM工作模式
 
 ## 2. 接口说明
 
-略
+使用 `init(H)` 设置 16 字节的 GHASH 子密钥并开始计算；使用无参数 `init()` 复用已有 H，清空消息进度和输入缓存。
+
+```c++
+#include <gmlib/ghash/ghash.h>
+
+// H 为已准备好的 16 字节子密钥，message_len 为 16 的整数倍。
+ghash::GHash hash;
+hash.init(H);
+hash.update(message, message_len);
+hash.do_final(digest);
+
+hash.init(); // 复用 H，开始下一轮计算。
+```
 
 ## 3. 权利与说明
 

@@ -33,7 +33,7 @@ void speed_sha224()
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
-        ctx.reset();
+        ctx.init();
         ctx.do_final(digest, msg, MSG_SIZE);
     }
     et         = std::clock();
@@ -55,7 +55,7 @@ void speed_sha256()
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
-        ctx.reset();
+        ctx.init();
         ctx.do_final(digest, msg, MSG_SIZE);
     }
     et         = std::clock();
@@ -77,7 +77,7 @@ void speed_sha384()
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
-        ctx.reset();
+        ctx.init();
         ctx.do_final(digest, msg, MSG_SIZE);
     }
     et         = std::clock();
@@ -99,7 +99,7 @@ void speed_sha512()
     st = std::clock();
     for (int i = 0; i < LOOP; i++)
     {
-        ctx.reset();
+        ctx.init();
         ctx.do_final(digest, msg, MSG_SIZE);
     }
     et         = std::clock();

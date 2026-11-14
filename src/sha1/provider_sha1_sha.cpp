@@ -28,8 +28,7 @@ struct SHA1Traits
                cpuinfo::x86_64::cpu_supports_sse4_1();
     }
 
-    static constexpr auto init  = sha1_init;
-    static constexpr auto reset = sha1_reset;
+    static constexpr auto init = sha1_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,

@@ -22,7 +22,6 @@ struct MD5Traits
     }
 
     static constexpr auto init          = md5_init;
-    static constexpr auto reset         = md5_reset;
     static constexpr auto update_blocks = md5_update_blocks;
     static constexpr auto final_block   = md5_final_block;
 };

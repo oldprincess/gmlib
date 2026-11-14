@@ -248,7 +248,7 @@ inline void HashDrbg<Hash>::hash_df(std::uint8_t*       requested_bytes,
     while (no_of_bytes_to_return >= Hash::DIGEST_SIZE)
     {
         // Hash (counter || no_of_bits_to_return || input_string)
-        hash_ctx.reset();
+        hash_ctx.init();
         hash_ctx.update(&counter, 1);
         hash_ctx.update(buf_no_of_bytes_to_return, 4);
         for (std::size_t i = 0; i < input_string_num; i++)
@@ -263,7 +263,7 @@ inline void HashDrbg<Hash>::hash_df(std::uint8_t*       requested_bytes,
     }
     if (no_of_bytes_to_return)
     {
-        hash_ctx.reset();
+        hash_ctx.init();
         hash_ctx.update(&counter, 1);
         hash_ctx.update(buf_no_of_bytes_to_return, 4);
         for (std::size_t i = 0; i < input_string_num; i++)
@@ -295,7 +295,7 @@ inline void HashDrbg<Hash>::hashgen(std::uint8_t*       returned_bytes,
     {
         // 4.1 w = Hash(data)
         // 4.2 W = W || w
-        hash.reset();
+        hash.init();
         hash.do_final(returned_bytes, data, sizeof(data));
         // 4.3 data = (data + 1) mod 2^seedlen
         internal::bn_self_add(data, sizeof(data), &ONE, 1);
@@ -305,7 +305,7 @@ inline void HashDrbg<Hash>::hashgen(std::uint8_t*       returned_bytes,
     }
     if (no_of_bytes_to_return)
     {
-        hash.reset();
+        hash.init();
         hash.do_final(digest, data, sizeof(data));
         std::memcpy(returned_bytes, digest, no_of_bytes_to_return);
     }
@@ -416,7 +416,7 @@ inline int HashDrbg<Hash>::generate( //
         hash.do_final(w);
         internal::bn_self_add(V_, HashDrbg<Hash>::SEED_LEN, //
                               w, Hash::DIGEST_SIZE);
-        hash.reset();
+        hash.init();
     }
     // 3. (returned_bits) = Hashgen (requested_number_of_bits, V)
     this->hashgen(returned_bytes, requested_number_of_bytes, V_);

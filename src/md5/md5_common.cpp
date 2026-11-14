@@ -253,11 +253,6 @@ void md5_init(MD5Context* ctx) noexcept
     ctx->data_bits = 0;
 }
 
-void md5_reset(MD5Context* ctx) noexcept
-{
-    md5_init(ctx);
-}
-
 void md5_update_blocks(MD5Context*         ctx,
                        const std::uint8_t* in,
                        std::size_t         block_num) noexcept

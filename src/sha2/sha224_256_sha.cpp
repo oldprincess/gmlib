@@ -357,11 +357,6 @@ void sha224_init(SHA224_256Context* ctx) noexcept
     ctx->data_bits                  = 0;
 }
 
-void sha224_reset(SHA224_256Context* ctx) noexcept
-{
-    sha224_init(ctx);
-}
-
 int sha224_update_blocks(SHA224_256Context*  ctx,
                          const std::uint8_t* in,
                          std::size_t         block_num) noexcept
@@ -392,11 +387,6 @@ void sha256_init(SHA224_256Context* ctx) noexcept
     ((std::uint32_t*)ctx->state)[6] = SHA256_H0[6];
     ((std::uint32_t*)ctx->state)[7] = SHA256_H0[7];
     ctx->data_bits                  = 0;
-}
-
-void sha256_reset(SHA224_256Context* ctx) noexcept
-{
-    sha256_init(ctx);
 }
 
 int sha256_update_blocks(SHA224_256Context*  ctx,

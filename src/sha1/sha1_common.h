@@ -25,12 +25,6 @@ struct SHA1Context
 void sha1_init(SHA1Context* ctx) noexcept;
 
 /**
- * @brief Reset a SHA1 context for a new message.
- * @param[out] ctx Context to reinitialize.
- */
-void sha1_reset(SHA1Context* ctx) noexcept;
-
-/**
  * @brief Process complete SHA1 input blocks.
  * @param[in,out] ctx       Chaining state and processed message bit count.
  * @param[in]     in        Input containing block_num complete blocks.

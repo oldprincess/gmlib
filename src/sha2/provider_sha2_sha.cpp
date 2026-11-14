@@ -28,8 +28,7 @@ struct SHA224Traits
                cpuinfo::x86_64::cpu_supports_sse4_1();
     }
 
-    static constexpr auto init  = sha224_init;
-    static constexpr auto reset = sha224_reset;
+    static constexpr auto init = sha224_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,
@@ -71,8 +70,7 @@ struct SHA256Traits
                cpuinfo::x86_64::cpu_supports_sse4_1();
     }
 
-    static constexpr auto init  = sha256_init;
-    static constexpr auto reset = sha256_reset;
+    static constexpr auto init = sha256_init;
 
     static void update_blocks(Context*            ctx,
                               const std::uint8_t* in,

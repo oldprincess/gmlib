@@ -953,7 +953,7 @@ retry:
         goto retry;
     }
     // C3 = MAC(K2, C2) = HASH(C2 || K2)
-    hash_ctx.reset();
+    hash_ctx.init();
     hash_ctx.update(C2_ptr, inl);
     hash_ctx.update(k2_buf, sizeof(k2_buf));
     hash_ctx.do_final(C3_ptr);

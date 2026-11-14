@@ -101,9 +101,9 @@ public:
         std::memcpy(buf_, in, sizeof(buf_));
     }
 
-    void reset() override
+    void init() override
     {
-        Traits::reset(&ctx_);
+        Traits::init(&ctx_);
         buf_size_ = 0;
     }
 

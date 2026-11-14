@@ -19,12 +19,12 @@
 | 用途 | 接口 |
 | --- | --- |
 | 算法和实现信息 | `get_name()`、`get_impl_algo()`、`get_security_strength()` |
-| 输入与输出 | `reset()`、`update(in, inl)`、`do_final(digest, in, inl)` |
+| 输入与输出 | `init()`、`update(in, inl)`、`do_final(digest, in, inl)` |
 | 复制状态 | `clone()`、`copy_from(other)` |
 | 序列化状态 | `get_serialized_size()`、`serialize(out)`、`deserialize(in)` |
 | 固定摘要参数 | `get_block_size()`、`get_digest_size()` |
 
-长度和安全强度以字节为单位。`do_final()` 可以接收最后一段输入，输出后不自动重置；开始下一条消息前应调用 `reset()`
+长度和安全强度以字节为单位。`do_final()` 可以接收最后一段输入，输出后不自动重置；开始下一条消息前应调用 `init()`
 
 SM3、SHA1、SHA224/256/384/512 和 MD5 均可使用上述接口。这些算法的摘要长度固定，调用 `set_digest_size()` 会抛出异常
 
@@ -38,7 +38,7 @@ sm3::SM3 hash;
 hash.update(message, 1);
 hash.do_final(digest, message + 1, 2);
 
-hash.reset();
+hash.init();
 hash.do_final(digest, message, sizeof(message));
 ```
 

@@ -137,7 +137,7 @@ public:
             // init ghash
             std::uint8_t h[16];
             cipher_.encrypt_block(h, ZEROS);
-            hash_.set_key(h);
+            hash_.init(h);
         }
         if (iv != nullptr)
         {
@@ -153,7 +153,7 @@ public:
             }
             else
             {
-                hash_.reset();
+                hash_.init();
                 hash_.update(iv, iv_len);
                 hash_.update(ZEROS, (16 - iv_len_ % 16) % 16);
                 alignas(std::uint64_t) std::uint8_t t[8];
@@ -167,7 +167,7 @@ public:
             // init iv = j1
             internal::gctr_generate_batched(iv_, iv_, 1);
         }
-        hash_.reset();
+        hash_.init();
         aad_len_ = 0;
         if (aad != nullptr)
         {
@@ -199,7 +199,7 @@ public:
     {
         if (out == nullptr) // aad
         {
-            hash_.reset();
+            hash_.init();
             hash_.update(in, inl);
             aad_len_ = inl;
             hash_.update(ZEROS, (16 - inl % 16) % 16);

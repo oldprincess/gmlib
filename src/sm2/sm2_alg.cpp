@@ -143,7 +143,7 @@ void sm2_compute_z(std::uint8_t*       z,
         static_cast<std::uint8_t>(entl_len),
     };
 
-    hash.reset();
+    hash.init();
     hash.update(entl, sizeof(entl));
     hash.update(id, id_len);
     hash.update(SM2_CURVE_A, 32);
@@ -178,7 +178,7 @@ int sm2_kdf_xor(std::uint8_t*       out,
     std::vector<std::uint8_t> dk(size);
     std::vector<std::uint8_t> zero(size);
 
-    hash.reset();
+    hash.init();
     hash.update(z, z_len);
 
     while (inl >= size)
@@ -242,7 +242,7 @@ bool sm2_verify(const std::uint8_t  sig_r[32],
     }
 
     sm2_compute_z(z.data(), id, id_len, pub_x, pub_y, hash);
-    hash.reset();
+    hash.init();
     hash.update(z.data(), size);
     hash.update(msg, msg_len);
     hash.do_final(z.data());
@@ -324,7 +324,7 @@ retry:
         goto retry;
     }
 
-    hash.reset();
+    hash.init();
     hash.update(x2y2, 32);
     hash.update(plaintext, plaintext_len);
     hash.update(x2y2 + 32, 32);
@@ -366,7 +366,7 @@ void sm2_sign(std::uint8_t        sig_r[32],
     std::uint8_t              scalar[32];
 
     sm2_compute_z(z.data(), id, id_len, pub_x, pub_y, hash);
-    hash.reset();
+    hash.init();
     hash.update(z.data(), size);
     hash.update(msg, msg_len);
     hash.do_final(z.data());
@@ -482,7 +482,7 @@ void sm2_decrypt(std::uint8_t*       plaintext,
     }
     *plaintext_len = c2_len;
 
-    hash.reset();
+    hash.init();
     hash.update(x2y2, 32);
     hash.update(plaintext, *plaintext_len);
     hash.update(x2y2 + 32, 32);
