@@ -118,7 +118,7 @@ void aes128_enc_ecb(const std::uint8_t  user_key[16],
 > J.Daemen, V.Rijmen. The Design of Rijndael[M]. Berlin: Springer, 2020: 53-63.
 > <https://csrc.nist.gov/csrc/media/projects/cryptographic-standards-and-guidelines/documents/aes-development/rijndael-ammended.pdf>
 
-- aes_aesni
+- aes_aesni / aes_vaes_avx2 / aes_vaes_avx512
 
 采用AES-NI指令集加速。针对AES-NI指令集的相关资料可以在网上查到。
 

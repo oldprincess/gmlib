@@ -2,6 +2,12 @@
 
 #include <array>
 
+#if defined(SUPPORT_AES_VAES_AVX512)
+#include "provider_aes_vaes_avx512.h"
+#endif
+#if defined(SUPPORT_AES_VAES_AVX2)
+#include "provider_aes_vaes_avx2.h"
+#endif
 #if defined(SUPPORT_AES_AESNI)
 #include "provider_aes_aesni.h"
 #endif
@@ -16,6 +22,12 @@ namespace {
 using block_cipher_mode::impl::BlockCipherModeProviderEntry;
 
 static const BlockCipherModeProviderEntry* const providers_128[] = {
+#if defined(SUPPORT_AES_VAES_AVX512)
+    &internal::vaes_avx512::provider_128,
+#endif
+#if defined(SUPPORT_AES_VAES_AVX2)
+    &internal::vaes_avx2::provider_128,
+#endif
 #if defined(SUPPORT_AES_AESNI)
     &internal::aesni::provider_128,
 #endif
@@ -25,6 +37,12 @@ static const BlockCipherModeProviderEntry* const providers_128[] = {
     &internal::lut::provider_128,
 };
 static const BlockCipherModeProviderEntry* const providers_192[] = {
+#if defined(SUPPORT_AES_VAES_AVX512)
+    &internal::vaes_avx512::provider_192,
+#endif
+#if defined(SUPPORT_AES_VAES_AVX2)
+    &internal::vaes_avx2::provider_192,
+#endif
 #if defined(SUPPORT_AES_AESNI)
     &internal::aesni::provider_192,
 #endif
@@ -34,6 +52,12 @@ static const BlockCipherModeProviderEntry* const providers_192[] = {
     &internal::lut::provider_192,
 };
 static const BlockCipherModeProviderEntry* const providers_256[] = {
+#if defined(SUPPORT_AES_VAES_AVX512)
+    &internal::vaes_avx512::provider_256,
+#endif
+#if defined(SUPPORT_AES_VAES_AVX2)
+    &internal::vaes_avx2::provider_256,
+#endif
 #if defined(SUPPORT_AES_AESNI)
     &internal::aesni::provider_256,
 #endif
