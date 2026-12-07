@@ -5,29 +5,58 @@ namespace cpuinfo {
 
 namespace x86_64 {
 
-// CPUID
-
 bool cpu_supports_adx() noexcept;
 bool cpu_supports_aes() noexcept;
 bool cpu_supports_avx() noexcept;
 bool cpu_supports_avx2() noexcept;
-bool cpu_supports_avx512bw() noexcept;
 bool cpu_supports_avx512f() noexcept;
+bool cpu_supports_avx512dq() noexcept;
+bool cpu_supports_avx512ifma() noexcept;
+bool cpu_supports_avx512pf() noexcept;
+bool cpu_supports_avx512er() noexcept;
+bool cpu_supports_avx512cd() noexcept;
+bool cpu_supports_avx512bw() noexcept;
 bool cpu_supports_avx512vl() noexcept;
+bool cpu_supports_avx512vbmi() noexcept;
+bool cpu_supports_avx512vbmi2() noexcept;
+bool cpu_supports_avx512vnni() noexcept;
+bool cpu_supports_avx512bitalg() noexcept;
+bool cpu_supports_avx512vpopcntdq() noexcept;
+bool cpu_supports_avx5124vnniw() noexcept;
+bool cpu_supports_avx5124fmaps() noexcept;
+bool cpu_supports_avx512vp2intersect() noexcept;
+bool cpu_supports_avx512fp16() noexcept;
+bool cpu_supports_avx512bf16() noexcept;
+bool cpu_supports_avxvnni() noexcept;
+bool cpu_supports_avxifma() noexcept;
+bool cpu_supports_avxvnniint8() noexcept;
+bool cpu_supports_avxvnniint16() noexcept;
+bool cpu_supports_avxneconvert() noexcept;
+bool cpu_supports_vaes() noexcept;
+bool cpu_supports_vpclmulqdq() noexcept;
 bool cpu_supports_bmi1() noexcept;
 bool cpu_supports_bmi2() noexcept;
-bool cpu_supports_movbe() noexcept;
+bool cpu_supports_f16c() noexcept;
+bool cpu_supports_fma() noexcept;
 bool cpu_supports_gfni() noexcept;
+bool cpu_supports_lzcnt() noexcept;
+bool cpu_supports_movbe() noexcept;
 bool cpu_supports_pclmulqdq() noexcept;
+bool cpu_supports_popcnt() noexcept;
 bool cpu_supports_rdrand() noexcept;
 bool cpu_supports_rdseed() noexcept;
 bool cpu_supports_sha() noexcept;
+bool cpu_supports_sha512() noexcept;
+bool cpu_supports_sm3() noexcept;
+bool cpu_supports_sm4() noexcept;
 bool cpu_supports_sse() noexcept;
 bool cpu_supports_sse2() noexcept;
 bool cpu_supports_sse3() noexcept;
 bool cpu_supports_sse4_1() noexcept;
 bool cpu_supports_sse4_2() noexcept;
 bool cpu_supports_ssse3() noexcept;
+bool cpu_supports_xsave() noexcept;
+bool cpu_supports_osxsave() noexcept;
 
 }; // namespace x86_64
 
