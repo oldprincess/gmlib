@@ -66,7 +66,7 @@ public:
         // |--- pending ---|--- inl ---|
         // |---- remain_pending_len ---|
         // ==============================================
-        if (pending_len_ + inl == remain_pending_len)
+        if (inl < BLOCK_SIZE - pending_len_)
         {
             if (inl > 0)
             {
@@ -100,7 +100,7 @@ public:
                 pending_len_ = 0;
             }
             // body
-            while (inl - remain_pending_len >= sizeof(buf_))
+            while (inl >= sizeof(buf_))
             {
                 std::memcpy(buf_, in, sizeof(buf_));
                 in += sizeof(buf_), inl -= sizeof(buf_);
@@ -108,7 +108,7 @@ public:
                 out += PARALLEL_NUM * BLOCK_SIZE;
             }
             // epilogue
-            if (inl - remain_pending_len > 0)
+            if (inl >= BLOCK_SIZE)
             {
                 std::memcpy(buf_, in, inl - remain_pending_len);
                 pending_len_ = inl - remain_pending_len;
