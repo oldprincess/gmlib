@@ -7,9 +7,8 @@
 #include "aes_aesni.h"
 
 namespace aes::internal::aesni {
-namespace {
 
-bool is_available() noexcept
+static bool is_available() noexcept
 {
     return cpuinfo::x86_64::cpu_supports_aes() &&
            cpuinfo::x86_64::cpu_supports_sse2();
@@ -191,8 +190,6 @@ struct Traits256
         aes256_dec_blocks(ctx->round_key, out, in, block_num);
     }
 };
-
-} // namespace
 
 const block_cipher_mode::impl::BlockCipherModeProviderEntry provider_128 =
     block_cipher_mode::impl::BlockCipherModeProviderImpl<Traits128>::entry;

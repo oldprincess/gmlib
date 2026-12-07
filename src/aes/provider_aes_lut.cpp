@@ -3,9 +3,8 @@
 #include "aes_lut.h"
 
 namespace aes::internal::lut {
-namespace {
 
-bool is_available() noexcept
+static bool is_available() noexcept
 {
     return true;
 }
@@ -186,8 +185,6 @@ struct Traits256
         aes256_dec_blocks(ctx->round_key, out, in, block_num);
     }
 };
-
-} // namespace
 
 const block_cipher_mode::impl::BlockCipherModeProviderEntry provider_128 =
     block_cipher_mode::impl::BlockCipherModeProviderImpl<Traits128>::entry;

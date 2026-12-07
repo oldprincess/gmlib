@@ -7,9 +7,8 @@
 #include "aes_arm_aes.h"
 
 namespace aes::internal::arm_aes {
-namespace {
 
-bool is_available() noexcept
+static bool is_available() noexcept
 {
     return (cpuinfo::arm::cpu_supports_aes() &&
             cpuinfo::arm::cpu_supports_neon()) ||
@@ -193,8 +192,6 @@ struct Traits256
         aes256_dec_blocks(ctx->round_key, out, in, block_num);
     }
 };
-
-} // namespace
 
 const block_cipher_mode::impl::BlockCipherModeProviderEntry provider_128 =
     block_cipher_mode::impl::BlockCipherModeProviderImpl<Traits128>::entry;
