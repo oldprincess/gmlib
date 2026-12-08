@@ -6,6 +6,9 @@
 #if defined(SUPPORT_SM4_GONG23_GFNI)
 #include "provider_sm4_gong23_gfni.h"
 #endif
+#if defined(SUPPORT_SM4_GONG23_GFNI_AVX2)
+#include "provider_sm4_gong23_gfni_avx2.h"
+#endif
 #if defined(SUPPORT_SM4_GONG23_AESNI)
 #include "provider_sm4_gong23_aesni.h"
 #endif
@@ -27,6 +30,9 @@ using block_cipher_mode::impl::BlockCipherModeProviderEntry;
 static const BlockCipherModeProviderEntry* const providers[] = {
 #if defined(SUPPORT_SM4_GONG23_GFNI)
     &internal::gong23_gfni::provider,
+#endif
+#if defined(SUPPORT_SM4_GONG23_GFNI_AVX2)
+    &internal::gong23_gfni_avx2::provider,
 #endif
 #if defined(SUPPORT_SM4_LANG18_AVX2)
     &internal::lang18_avx2::provider,
