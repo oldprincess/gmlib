@@ -77,8 +77,25 @@ std::vector<ModeKat> make_mode_kats(const std::vector<std::uint8_t>& key,
                                     const std::vector<std::uint8_t>& ciphertext)
 {
     const std::vector<std::uint8_t> zero_block(plaintext.size(), 0);
+    std::vector<std::uint8_t>       repeated_plaintext;
+    std::vector<std::uint8_t>       repeated_ciphertext;
+    repeated_plaintext.reserve(plaintext.size() * 1024);
+    repeated_ciphertext.reserve(ciphertext.size() * 1024);
+    for (std::size_t i = 0; i < 1024; ++i)
+    {
+        repeated_plaintext.insert(repeated_plaintext.end(), plaintext.begin(),
+                                  plaintext.end());
+        repeated_ciphertext.insert(repeated_ciphertext.end(),
+                                   ciphertext.begin(), ciphertext.end());
+    }
     return {
         {"official-single-block", "ECB", key, {}, plaintext, ciphertext},
+        {"repeated-1024-blocks",
+         "ECB",
+         key,
+         {},
+         repeated_plaintext,
+         repeated_ciphertext},
         {"official-single-block", "CBC", key, zero_block, plaintext,
          ciphertext},
         {"official-single-block", "CFB", key, plaintext, zero_block,
