@@ -18,6 +18,59 @@
 
 普通实现。
 
+- ublock lut
+
+以 uBlock-128-128 为例，记 `S` 为逐半字节的 S-box 替换，`B` 为轮内的异或与循环移位混合，`P = PL128 || PR128` 为左右两部分的字节重排，`RK[0..16]` 为原始轮密钥。下标 `inv` 表示对应的逆变换。
+
+通用版本逐步执行各个变换：
+
+```text
+Encrypt(plaintext):
+    X = LoadBE(plaintext)
+    for i = 0 .. 15:
+        X = X XOR RK[i]
+        X = S(X)
+        X = B(X)
+        X = P(X)
+    return StoreBE(X XOR RK[16])
+
+Decrypt(ciphertext):
+    X = LoadBE(ciphertext)
+    for i = 16 .. 1:
+        X = X XOR RK[i]
+        X = P_inv(X)
+        X = B_inv(X)
+        X = S_inv(X)
+    return StoreBE(X XOR RK[0])
+```
+
+优化版本将 `S` 与 `B` 融合为 8 位查表，内部状态用 4 个 `u32` 保存。加密时将每轮末尾的 `P` 移到下一轮开始，通过固定位置取字节实现；输入和输出重排分别与加载、保存合并。普通轮密钥预先做 `P_inv`，最后一轮密钥保持原样。
+
+```text
+# 加密密钥预处理
+for i = 0 .. 15:
+    EK[i] = P_inv(RK[i])
+EK[16] = RK[16]
+
+Encrypt(plaintext):
+    X = P_inv(LoadBE(plaintext))
+    for i = 0 .. 15:
+        X = X XOR EK[i]
+        X = Lookup_B_S(P(X))     # P：固定位置取字节；B(S(...))：查表后异或
+    return StoreBE(P(X) XOR EK[16])
+
+# 解密密钥预处理，L = P ∘ B，L_inv = B_inv ∘ P_inv
+DK[0] = RK[0]
+for i = 1 .. 16:
+    DK[i] = L_inv(RK[i])
+
+Decrypt(ciphertext):
+    X = Lookup_L_inv(LoadBE(ciphertext)) XOR DK[16]
+    for i = 15 .. 1:
+        X = Lookup_L_inv_S_inv(X) XOR DK[i]
+    return StoreBE(S_inv(X) XOR DK[0])
+```
+
 - ublock standard
 
 核心代码复用"全国密码算法设计竞赛"中uBlock密码算法的提交代码，需要处理器平台支持SSSE3指令集。

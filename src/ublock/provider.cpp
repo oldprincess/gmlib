@@ -3,6 +3,7 @@
 #include <array>
 
 #include "provider_ublock_common.h"
+#include "provider_ublock_lut.h"
 #if defined(SUPPORT_UBLOCK_GONG25)
 #include "provider_ublock_gong25.h"
 #endif
@@ -22,6 +23,7 @@ static const BlockCipherModeProviderEntry* const providers_128128[] = {
 #if defined(SUPPORT_UBLOCK_STANDARD)
     &internal::standard::provider_128128,
 #endif
+    &internal::lut::provider_128128,
     &internal::common::provider_128128,
 };
 
@@ -32,6 +34,7 @@ static const BlockCipherModeProviderEntry* const providers_128256[] = {
 #if defined(SUPPORT_UBLOCK_STANDARD)
     &internal::standard::provider_128256,
 #endif
+    &internal::lut::provider_128256,
     &internal::common::provider_128256,
 };
 
@@ -42,6 +45,7 @@ static const BlockCipherModeProviderEntry* const providers_256256[] = {
 #if defined(SUPPORT_UBLOCK_STANDARD)
     &internal::standard::provider_256256,
 #endif
+    &internal::lut::provider_256256,
     &internal::common::provider_256256,
 };
 
